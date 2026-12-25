@@ -6,23 +6,27 @@ import { fonts } from '@/theme/typography';
 
 type Props = {
   label: string;
-  tone: 'soft' | 'accent' | 'light';
+  tone: 'main' | 'soft' | 'outline';
   onPress: () => void;
 };
 
 const TONES = {
-  soft: { background: colors.primarySoft, label: colors.textOnPrimary },
-  accent: { background: colors.accent, label: colors.textOnAccent },
-  light: { background: colors.textOnPrimary, label: colors.primary },
+  main: { background: colors.brand, border: colors.brand, label: colors.textOnBrand },
+  soft: { background: colors.unselected, border: colors.unselected, label: colors.primary },
+  outline: { background: colors.card, border: colors.blankChart, label: colors.primary },
 };
 
-/** Large button on the dark session screen. */
+/** Large button on the session screen. */
 export function SessionButton({ label, tone, onPress }: Props) {
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      style={({ pressed }) => [styles.button, { backgroundColor: TONES[tone].background }, pressed && styles.pressed]}>
+      style={({ pressed }) => [
+        styles.button,
+        { backgroundColor: TONES[tone].background, borderColor: TONES[tone].border },
+        pressed && styles.pressed,
+      ]}>
       <Text style={[styles.label, { color: TONES[tone].label }]}>{label}</Text>
     </Pressable>
   );
@@ -34,6 +38,7 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     flexBasis: 140,
     minHeight: layout.mainButtonHeight,
+    borderWidth: 1.5,
     borderRadius: layout.radius.button,
     alignItems: 'center',
     justifyContent: 'center',

@@ -52,6 +52,8 @@ const styles = StyleSheet.create({
     fontFamily: text.body.fontFamily,
     fontSize: text.body.fontSize,
     flex: 1,
+    // Lets the box shrink on every platform instead of pushing the button out.
+    minWidth: 0,
     minHeight: 48,
     paddingHorizontal: 14,
     borderWidth: 1.5,

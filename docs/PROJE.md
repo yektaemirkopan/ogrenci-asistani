@@ -24,7 +24,7 @@
 - Yanlışlarım tamamlandı: arama, filtre, soru ayrıntısı, tekrar deneme, geri alma. Sonuç ekranına oturum silme eklendi (25 Aralık). Soru silme ve Son silinenler eklendi (25 Aralık).
 - Rapor yapıldı: aralıklar, süre grafiği, sonuçlar, dersler, arşiv özeti, oturum listesi (25 Aralık). İlker telefonunda sorunsuz denedi.
 - README (TR + EN) ve MIT lisansı eklendi (25 Aralık).
-- Üç sekme İlker'in yeni tasarımına göre yenilendi (25 Aralık). Telefonda henüz denenmedi. Oturum ekranı eski koyu görünümünde.
+- Üç sekme İlker'in yeni tasarımına göre yenilendi (25 Aralık). Oturum ekranı da aynı görünüme uyarlandı.
 
 **Yapılmadı**
 - Uygulama simgesi hâlâ Expo şablonunun simgesi.
@@ -120,7 +120,7 @@ Altta üç sekme: **Çalışma**, **Hatalar**, **Rapor**. Oturum, sonuç girişi
 
 ### Oturum (`02-oturum.png`, `03-mola.png`)
 
-- Koyu ekran, büyük süre, Duraklat, Mola ver, Ders değiştir, Bitir.
+- Açık ekran, yeşil kartta büyük süre (durunca kart açık renk olur, durum yazıyla da belirtilir), Duraklat, Mola ver, Ders değiştir, Bitir.
 - Duraklat ve mola çalışma süresini durdurur. Mola süresi ayrıca gösterilir. (Öneri)
 - Ders değiştirince o anki ders kapanır, yeni ders için kayıt başlar. Bitince her ders için ayrı sonuç girilir. (Öneri)
 
@@ -168,11 +168,10 @@ Yeni görünüm İlker'in `docs/yeni-arayuz/calisma.png` tasarımına göre yap�
 | Kart | `#FFFFFF`, çevresinde `#DCE8E2` çizgi |
 | Özet kartı, ana düğme, seçili düğme | `#12806A`, üstünde beyaz yazı |
 | Simge kutusu, tarih, seçili sekme | `#E4F2EC` |
-| Ana yazı, oturum ekranının koyu zemini | `#12302B` |
-| Oturum ekranı ikinci düğme | `#1F473F` |
+| Ana yazı, geri alma çubuğu | `#12302B` |
 | İkincil yazı | `#3F524D`, küçük yazıda `#4A5D57` |
 | Seçilmemiş düğme | `#E1EDE7` |
-| Etkin oturum | `#E8A33D`, üstünde yazı `#1E1A10` |
+| Oturum süresi kartı | çalışırken `#12806A`, dururken `#E4F2EC` |
 | Doğru | `#12806A` |
 | Yanlış | grafikte `#D9622B`, beyaz yazılı düğmede `#C2501C` |
 | Boş | grafikte `#7F928B`, beyaz yazılı düğmede `#5F726B` |

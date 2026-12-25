@@ -1,9 +1,9 @@
 import { router } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useState } from 'react';
 import { BackHandler, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { SubjectIcon } from '@/components/icon-box';
 import { SessionButton } from '@/features/session/session-button';
 import { SessionClock } from '@/features/session/session-clock';
 import { useLiveSession } from '@/features/session/use-live-session';
@@ -40,9 +40,9 @@ export default function SessionScreen() {
 
   return (
     <SafeAreaView style={styles.safe}>
-      <StatusBar style="light" />
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.header}>
+          <SubjectIcon name={session.subjectName} />
           <View style={styles.names}>
             <Text style={styles.subject} accessibilityRole="header">
               {session.subjectName}
@@ -72,7 +72,7 @@ export default function SessionScreen() {
 
         <View style={styles.buttons}>
           {stopped ? (
-            <SessionButton label={s.session.resume} tone="accent" onPress={resume} />
+            <SessionButton label={s.session.resume} tone="main" onPress={resume} />
           ) : (
             <>
               <SessionButton label={s.session.pause} tone="soft" onPress={() => stop('pause')} />
@@ -81,7 +81,7 @@ export default function SessionScreen() {
           )}
         </View>
         <View style={[styles.buttons, styles.finish]}>
-          <SessionButton label={s.session.finish} tone="light" onPress={finish} />
+          <SessionButton label={s.session.finish} tone={stopped ? 'outline' : 'main'} onPress={finish} />
         </View>
       </ScrollView>
 
@@ -102,7 +102,7 @@ export default function SessionScreen() {
 const styles = StyleSheet.create({
   safe: {
     flex: 1,
-    backgroundColor: colors.primary,
+    backgroundColor: colors.background,
   },
   content: {
     flexGrow: 1,
@@ -113,39 +113,39 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    alignItems: 'flex-start',
-    justifyContent: 'space-between',
+    alignItems: 'center',
     gap: 12,
   },
   names: {
+    flexGrow: 1,
     flexShrink: 1,
-    gap: 2,
+    flexBasis: 120,
   },
   subject: {
     ...text.cardTitle,
-    color: colors.textOnPrimary,
+    color: colors.primary,
   },
   muted: {
     ...text.body,
-    color: colors.textOnPrimaryMuted,
+    color: colors.textSecondary,
   },
   change: {
     minHeight: layout.minTouch,
     justifyContent: 'center',
     paddingHorizontal: 16,
     paddingVertical: 8,
-    borderRadius: 22,
-    backgroundColor: colors.primarySoft,
+    borderRadius: 12,
+    backgroundColor: colors.brandSoft,
   },
   changeLabel: {
     ...text.bodyStrong,
-    color: colors.textOnPrimary,
+    color: colors.primary,
   },
   parts: {
     gap: 6,
     paddingTop: 14,
     borderTopWidth: 1,
-    borderTopColor: colors.dividerOnPrimary,
+    borderTopColor: colors.divider,
   },
   part: {
     flexDirection: 'row',

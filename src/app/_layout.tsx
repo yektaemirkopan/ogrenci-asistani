@@ -40,10 +40,7 @@ export default function RootLayout() {
       <SQLiteProvider databaseName="ogrenci-asistani.db" onInit={openDatabase}>
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
           <Stack.Screen name="(tabs)" />
-          <Stack.Screen
-            name="session"
-            options={{ gestureEnabled: false, contentStyle: { backgroundColor: colors.primary } }}
-          />
+          <Stack.Screen name="session" options={{ gestureEnabled: false }} />
         </Stack>
       </SQLiteProvider>
     </>
