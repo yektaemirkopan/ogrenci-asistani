@@ -90,7 +90,11 @@ describe('saveLastTopicId', () => {
     const db = await setup();
     await saveLastTopicId(db, 'mat', 1);
     await saveLastTopicId(db, 'fonk', 2);
-    expect((await loadStudyHome(db, NOW)).selection).toEqual({ subjectName: 'Matematik', topicName: 'Fonksiyonlar' });
+    expect((await loadStudyHome(db, NOW)).selection).toEqual({
+      topicId: 'fonk',
+      subjectName: 'Matematik',
+      topicName: 'Fonksiyonlar',
+    });
   });
 
   it('forgets a choice whose subject was deleted', async () => {

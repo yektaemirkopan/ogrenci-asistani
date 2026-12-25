@@ -13,16 +13,17 @@
 - Dört ana ekranın tıklanabilir taslağı hazırlandı ve İlker beğendi (22 Aralık).
 
 - Expo SDK 58 projesi kuruldu, İlker'in Expo Go'su SDK 58 (22 Aralık). Bilgisayara Node.js 26 LTS kuruldu.
-- Renk, yazı tipi ve dil dosyaları (TR + EN), üç sekmeli ana menü ve Çalış ekranı yapıldı (22 Aralık). Değiştir ve Başlat şimdilik "Yakında" uyarısı açar.
+- Renk, yazı tipi ve dil dosyaları (TR + EN), üç sekmeli ana menü ve Çalış ekranı yapıldı (22 Aralık). Başlat ve oturum düzeltme şimdilik "Yakında" uyarısı açar.
 - İlker uygulamayı telefonunda Expo Go ile açtı (25 Aralık).
 - GitHub deposu kuruldu, şimdilik özel: https://github.com/yektaemirkopan/ogrenci-asistani (25 Aralık).
-- Veritabanı tabloları, geçişler ve Çalış ekranının veri bağlantısı yapıldı (25 Aralık). Veritabanlı sürüm telefonda henüz denenmedi.
+- Veritabanı tabloları, geçişler ve Çalış ekranının veri bağlantısı yapıldı (25 Aralık). İlker telefonunda sorunsuz açtı.
+- Ders ve konu seçimi, ekleme yapıldı (25 Aralık). Telefonda henüz denenmedi. Ad değiştirme, silme ve birleştirme yok.
 
 **Yapılmadı**
 - README (şu an Expo şablonunun README'si duruyor) ve lisans dosyası yok.
 - Taslak gerçek bir telefonda denenmedi, öğrencilere de henüz gösterildiği bilinmiyor.
 
-**Sıradaki iş:** Ders ve konu seçimi, ekleme. Seçim `src/db/study.ts` içindeki `saveLastTopicId` ile saklanır. Ayrıntı 6. bölümde.
+**Sıradaki iş:** Oturum ekranı, uygulama kapanınca kurtarma. Ayrıntı 6. bölümde.
 
 **Kod yapısı (öneri):** Sekmeler `src/app/(tabs)/` içinde, JavaScript sekmeleriyle (`Tabs`). Oturum, sonuç ve soru ekranları sekmelerin üstüne kök Stack'e eklenir, böylece sekme çubuğu gizlenir. Dil dosyaları `src/i18n/`, tema `src/theme/`, veritabanı geçişleri ve sorguları `src/db/`, saf hesaplar ve testleri `src/lib/`.
 
@@ -107,7 +108,7 @@ Altta üç sekme: **Çalış**, **Yanlışlarım**, **Rapor**. Oturum, sonuç gi
 
 - Üstte son seçilen ders ve konu, "Değiştir" ve büyük "Başlat" düğmesi.
 - Altta bugünün toplam süresi, soru sayısı ve oturumları. Oturuma dokununca sonuç ve saat düzeltilir.
-- "Değiştir" alttan açılan bir seçim açar (`04-ders-secimi.png`): dersler, konular ve yeni konu ekleme. Taslakta yeni ders ekleme yok, uygulamada gerekli.
+- "Değiştir" alttan açılan bir seçim açar (`04-ders-secimi.png`): dersler, konular ve yeni konu ekleme. Taslakta yeni ders ekleme yoktu, uygulamaya eklendi. Hazır ders gelmez. Konu seçmek isteğe bağlıdır. Aynı ad (büyük/küçük harf farkı sayılmaz) ikinci kez eklenmez. Kutuda yazılı kalan ad Seç'e basınca eklenir. (Karar, 25 Aralık)
 
 ### Oturum (`02-oturum.png`, `03-mola.png`)
 
@@ -176,7 +177,7 @@ Taslaktaki "Aa" düğmesi büyük yazıyı denemek içindi. Uygulamada telefonun
 - [x] Veritabanı tabloları ve geçişler
 
 **2. hafta: oturum ve sonuç**
-- [ ] Ders ve konu seçimi, ekleme
+- [x] Ders ve konu seçimi, ekleme
 - [ ] Oturum ekranı, uygulama kapanınca kurtarma
 - [ ] Sonuç girişi, geçmiş oturumu düzeltme
 

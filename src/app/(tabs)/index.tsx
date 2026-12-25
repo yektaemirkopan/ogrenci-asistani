@@ -1,9 +1,13 @@
+import { useSQLiteContext } from 'expo-sqlite';
+import { useState } from 'react';
 import { Alert, StyleSheet, Text, View } from 'react-native';
 
 import { Screen } from '@/components/screen';
+import { saveLastTopicId } from '@/db/study';
 import { SessionRow } from '@/features/study/session-row';
 import { SubjectCard } from '@/features/study/subject-card';
 import { useStudyHome } from '@/features/study/use-study-home';
+import { TopicPicker } from '@/features/topics/topic-picker';
 import { useStrings } from '@/i18n';
 import { summarizeSessions } from '@/lib/sessions';
 import { formatDuration } from '@/lib/time';
@@ -12,9 +16,17 @@ import { text } from '@/theme/typography';
 
 export default function StudyScreen() {
   const s = useStrings();
-  const home = useStudyHome();
+  const db = useSQLiteContext();
+  const { home, reload } = useStudyHome();
+  const [picking, setPicking] = useState(false);
 
-  // Subject picker, session and edit screens come in week 2.
+  const chooseTopic = async (topicId: string) => {
+    await saveLastTopicId(db, topicId, Date.now());
+    await reload();
+    setPicking(false);
+  };
+
+  // Session and edit screens come next.
   const comingSoon = () => Alert.alert(s.common.comingSoonTitle, s.common.comingSoonBody, [{ text: s.common.ok }]);
 
   // The database answers within a moment. Until then show nothing, not an empty day.
@@ -29,7 +41,7 @@ export default function StudyScreen() {
         {s.study.title}
       </Text>
 
-      <SubjectCard selection={selection} onChange={comingSoon} onStart={comingSoon} />
+      <SubjectCard selection={selection} onChange={() => setPicking(true)} onStart={comingSoon} />
 
       <View style={styles.today}>
         <View style={styles.todayHeader}>
@@ -49,6 +61,14 @@ export default function StudyScreen() {
           todaySessions.map((session) => <SessionRow key={session.id} session={session} onPress={comingSoon} />)
         )}
       </View>
+
+      <TopicPicker
+        visible={picking}
+        initialTopicId={selection?.topicId ?? null}
+        confirmLabel={s.study.choose}
+        onClose={() => setPicking(false)}
+        onConfirm={chooseTopic}
+      />
     </Screen>
   );
 }

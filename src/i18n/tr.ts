@@ -23,6 +23,17 @@ export const tr = {
     edit: 'Düzelt',
     editHint: 'Sonucu ve saati düzeltmek için dokun',
   },
+  picker: {
+    subject: 'Ders',
+    topic: 'Konu',
+    noSubjects: 'Henüz ders yok. İlk dersini yazıp ekle.',
+    topicOptional: 'Konu seçmek zorunda değilsin.',
+    newSubject: 'Yeni ders',
+    newTopic: 'Yeni konu',
+    placeholder: 'Listede yoksa yaz',
+    addSubject: 'Ders ekle',
+    addTopic: 'Konu ekle',
+  },
   archive: {
     title: 'Yanlışlarım',
   },
@@ -32,8 +43,12 @@ export const tr = {
   common: {
     underConstruction: 'Bu bölüm yapım aşamasında.',
     comingSoonTitle: 'Yakında',
-    comingSoonBody: 'Ders seçimi ve oturum ekranı bir sonraki adımda gelecek.',
+    comingSoonBody: 'Oturum ekranı bir sonraki adımda gelecek.',
     ok: 'Tamam',
+    close: 'Kapat',
+    errorTitle: 'Bir sorun oldu',
+    loadError: 'Dersler açılamadı. Tekrar dene.',
+    saveError: 'Kaydedilemedi. Tekrar dene.',
   },
 };
 

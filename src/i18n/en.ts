@@ -26,6 +26,17 @@ export const en: Strings = {
     edit: 'Edit',
     editHint: 'Tap to fix the result and time',
   },
+  picker: {
+    subject: 'Subject',
+    topic: 'Topic',
+    noSubjects: 'No subjects yet. Type your first one and add it.',
+    topicOptional: 'Choosing a topic is optional.',
+    newSubject: 'New subject',
+    newTopic: 'New topic',
+    placeholder: 'Type a new one',
+    addSubject: 'Add subject',
+    addTopic: 'Add topic',
+  },
   archive: {
     title: 'Mistakes',
   },
@@ -35,7 +46,11 @@ export const en: Strings = {
   common: {
     underConstruction: 'This section is under construction.',
     comingSoonTitle: 'Coming soon',
-    comingSoonBody: 'Subject selection and the session screen come in the next step.',
+    comingSoonBody: 'The session screen comes in the next step.',
     ok: 'OK',
+    close: 'Close',
+    errorTitle: 'Something went wrong',
+    loadError: 'Could not open your subjects. Try again.',
+    saveError: 'Could not save. Try again.',
   },
 };

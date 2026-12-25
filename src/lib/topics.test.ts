@@ -1,4 +1,4 @@
-import { topicPath, type TopicNode } from './topics';
+import { cleanTopicName, sameTopicName, topicPath, type TopicNode } from './topics';
 
 const topics = new Map<string, TopicNode>([
   ['mat', { name: 'Matematik', parentId: null, deleted: false }],
@@ -29,5 +29,27 @@ describe('topicPath', () => {
 
   it('stops when topics point at each other', () => {
     expect(topicPath(topics, 'a')).toEqual({ subjectName: 'B', topicName: 'A', deleted: false });
+  });
+});
+
+describe('cleanTopicName', () => {
+  it('trims and joins repeated spaces', () => {
+    expect(cleanTopicName('  Mol \n kavramı ')).toBe('Mol kavramı');
+  });
+});
+
+describe('sameTopicName', () => {
+  it.each([
+    ['fizik', 'FİZİK'],
+    ['Isı', 'ISI'],
+    ['biology', 'BIOLOGY'],
+    ['Türkçe', 'TÜRKÇE'],
+    ['Türkçe', 'Tu\u0308rkc\u0327e'],
+  ])('treats %s and %s as the same', (a, b) => {
+    expect(sameTopicName(a, b)).toBe(true);
+  });
+
+  it('keeps different names apart', () => {
+    expect(sameTopicName('AP Physics 1', 'AP Physics 2')).toBe(false);
   });
 });

@@ -14,6 +14,8 @@ export const colors = {
   textSecondarySmall: '#4A5D57',
   /** Unselected chip or button, selected tab indicator. */
   unselected: '#D3E1DA',
+  /** Dims the screen behind a bottom sheet. */
+  backdrop: 'rgba(8, 24, 21, 0.62)',
   divider: '#C9D7D0',
   /** Start button and running session. */
   accent: '#E8A33D',

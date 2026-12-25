@@ -4,7 +4,10 @@ import { topicPath, type TopicNode, type TopicPath } from '@/lib/topics';
 
 import type { Db } from './db';
 
-export type StudySelection = Pick<TopicPath, 'subjectName' | 'topicName'>;
+export type StudySelection = Pick<TopicPath, 'subjectName' | 'topicName'> & {
+  /** The topic's id, or the subject's when no topic is chosen. */
+  topicId: string;
+};
 
 export type TodaySession = {
   id: string;
@@ -69,7 +72,9 @@ export async function loadStudyHome(db: Db, now: number): Promise<StudyHome> {
 
   return {
     selection:
-      selected && !selected.deleted ? { subjectName: selected.subjectName, topicName: selected.topicName } : null,
+      lastTopic && selected && !selected.deleted
+        ? { topicId: lastTopic.value, subjectName: selected.subjectName, topicName: selected.topicName }
+        : null,
     todaySessions: sessions.map((s) => {
       const path = topicPath(topics, s.topicId);
       const { correct, wrong, blank } = s;

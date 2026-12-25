@@ -31,3 +31,17 @@ export function topicPath(topics: ReadonlyMap<string, TopicNode>, id: string): T
 
   return { subjectName: top.name, topicName: top === topic ? null : topic.name, deleted };
 }
+
+/** The name as it is saved: no spaces around it, single spaces inside. */
+export function cleanTopicName(name: string): string {
+  return name.trim().replace(/\s+/g, ' ').normalize('NFC');
+}
+
+/**
+ * Compares names without upper and lower case. All four Turkish i letters
+ * count as one, so it works for Turkish and English names on any phone.
+ */
+export function sameTopicName(a: string, b: string): boolean {
+  const key = (name: string) => cleanTopicName(name).replace(/[İIı]/g, 'i').toLowerCase();
+  return key(a) === key(b);
+}
