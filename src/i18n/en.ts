@@ -125,6 +125,10 @@ export const en: Strings = {
     retry: 'Tried it again? Choose the result',
     attemptAdded: (n) => `Attempt ${n} added`,
     undo: 'Undo',
+    delete: 'Delete question',
+    deleteTitle: 'Delete this question?',
+    deleteBody:
+      'The question and its attempts leave the archive, and its photo is deleted from the app. Session totals stay the same. This cannot be undone.',
     enlarge: 'Enlarge question photo',
     photo: 'Question photo',
     photoMissing: 'The photo is not on this phone',

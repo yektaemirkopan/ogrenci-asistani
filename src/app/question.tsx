@@ -6,10 +6,17 @@ import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-nati
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BackButton } from '@/components/back-button';
-import { addAttempt, loadQuestion, undoAttempt, type AttemptResult, type QuestionDetail } from '@/db/questions';
+import {
+  addAttempt,
+  deleteQuestion,
+  loadQuestion,
+  undoAttempt,
+  type AttemptResult,
+  type QuestionDetail,
+} from '@/db/questions';
 import { dateLabel } from '@/features/archive/date-label';
 import { FullPhoto } from '@/features/archive/full-photo';
-import { photoUri } from '@/features/archive/question-images';
+import { deletePhoto, photoUri } from '@/features/archive/question-images';
 import { RESULT_COLORS, ResultIcon, ResultMark } from '@/features/archive/result-mark';
 import { useStrings } from '@/i18n';
 import { colors } from '@/theme/colors';
@@ -69,6 +76,22 @@ export default function QuestionScreen() {
       setAddedId(null);
     });
 
+  const remove = () =>
+    write(async () => {
+      await deleteQuestion(db, { id, now: Date.now() });
+      try {
+        if (question.imagePath) deletePhoto(question.imagePath);
+      } catch {
+        // The question is already gone; a leftover file harms nothing.
+      }
+    });
+
+  const confirmDelete = () =>
+    Alert.alert(s.archive.deleteTitle, s.archive.deleteBody, [
+      { text: s.result.cancel, style: 'cancel' },
+      { text: s.result.deleteConfirm, style: 'destructive', onPress: remove },
+    ]);
+
   const details = [
     question.topicName && question.subjectName,
     question.difficulty && s.addQuestion[question.difficulty],
@@ -127,6 +150,12 @@ export default function QuestionScreen() {
               </Pressable>
             ))}
           </View>
+          <Pressable
+            onPress={confirmDelete}
+            accessibilityRole="button"
+            style={({ pressed }) => [styles.delete, pressed && styles.pressed]}>
+            <Text style={styles.deleteLabel}>{s.archive.delete}</Text>
+          </Pressable>
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -230,6 +259,15 @@ const styles = StyleSheet.create({
   choiceLabel: {
     ...text.bodyStrong,
     color: colors.card,
+  },
+  delete: {
+    minHeight: layout.minTouch,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  deleteLabel: {
+    ...text.bodyStrong,
+    color: colors.errorText,
   },
   pressed: {
     opacity: 0.85,

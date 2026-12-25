@@ -161,3 +161,8 @@ export async function addAttempt(
 export async function undoAttempt(db: Db, a: { id: string; now: number }): Promise<void> {
   await db.runAsync('UPDATE attempts SET deleted_at = ?, updated_at = ? WHERE id = ?', [a.now, a.now, a.id]);
 }
+
+/** Marks the question as deleted. Its attempts are no longer counted, session totals stay. */
+export async function deleteQuestion(db: Db, q: { id: string; now: number }): Promise<void> {
+  await db.runAsync('UPDATE questions SET deleted_at = ?, updated_at = ? WHERE id = ?', [q.now, q.now, q.id]);
+}

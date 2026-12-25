@@ -1,7 +1,8 @@
 import type { Db } from './db';
 import { finishSession, startSession } from './live-session';
 import { migrate } from './migrations';
-import { addAttempt, addQuestion, loadQuestion, loadQuestions, undoAttempt } from './questions';
+import { addAttempt, addQuestion, deleteQuestion, loadQuestion, loadQuestions, undoAttempt } from './questions';
+import { loadArchiveSummary } from './report';
 import { deleteSession, loadSessionResult, saveResult } from './results';
 import { loadStudyHome } from './study';
 import { createTestDb } from './test-db';
@@ -144,5 +145,26 @@ describe('deleteSession', () => {
     expect(await loadSessionResult(db, 's1')).toBeNull();
     expect(await count(db, 'sessions')).toBe(1);
     expect((await loadQuestions(db)).map((q) => q.id)).toEqual(['q1']);
+  });
+});
+
+describe('deleteQuestion', () => {
+  it('hides only that question everywhere but keeps its record', async () => {
+    const { db, add } = await setup();
+    await startSession(db, { id: 's1', topicId: 'mat', now: T0 });
+    await finishSession(db, { sessionId: 's1', now: T0 + HOUR });
+    await add('q1', 'trig', { sessionId: 's1' });
+    await add('q2', 'fiz');
+
+    await deleteQuestion(db, { id: 'q1', now: T0 + 5 });
+
+    expect((await loadQuestions(db)).map((q) => q.id)).toEqual(['q2']);
+    expect(await loadQuestion(db, 'q1')).toBeNull();
+    expect((await loadSessionResult(db, 's1'))?.archivedCount).toBe(0);
+    expect(await loadArchiveSummary(db, T0, T0 + HOUR)).toEqual({ questions: 1, attempts: 1, repeats: 0 });
+    expect(await db.getFirstAsync('SELECT deleted_at, updated_at FROM questions WHERE id = ?', ['q1'])).toEqual({
+      deleted_at: T0 + 5,
+      updated_at: T0 + 5,
+    });
   });
 });
