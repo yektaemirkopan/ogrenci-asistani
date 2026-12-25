@@ -9,13 +9,16 @@ import { text } from '@/theme/typography';
 
 type Props = {
   session: TodaySession;
+  /** Shown before the time in lists that cover several days. */
+  date?: string;
   onPress: () => void;
 };
 
-/** One of today's sessions. Tapping it opens the result and time editor. */
-export function SessionRow({ session, onPress }: Props) {
+/** One finished session. Tapping it opens the result and time editor. */
+export function SessionRow({ session, date, onPress }: Props) {
   const s = useStrings();
-  const time = formatClockRange(session.startedAt, session.endedAt);
+  const clock = formatClockRange(session.startedAt, session.endedAt);
+  const time = date ? `${date} · ${clock}` : clock;
   const duration = formatDuration(session.durationMs, s.units);
   const amount =
     session.questionCount === null

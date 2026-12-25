@@ -26,6 +26,8 @@ export const colors = {
   correct: '#12806A',
   errorBackground: '#FBE3D8',
   errorText: '#7A2E08',
+  /** Columns beside the selected one. */
+  chartFaded: '#9CC7B9',
   wrongChart: '#D9622B',
   wrongButton: '#C2501C',
   blankChart: '#7F928B',

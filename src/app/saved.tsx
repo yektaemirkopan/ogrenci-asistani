@@ -97,6 +97,12 @@ export default function SavedScreen() {
 
         <View style={styles.done}>
           <MainButton label={s.saved.done} onPress={() => router.dismissTo('/')} />
+          <Pressable
+            onPress={() => router.dismissTo('/report')}
+            accessibilityRole="button"
+            style={({ pressed }) => [styles.reportButton, pressed && styles.pressed]}>
+            <Text style={styles.strong}>{s.saved.report}</Text>
+          </Pressable>
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -177,7 +183,15 @@ const styles = StyleSheet.create({
   pressed: {
     opacity: 0.85,
   },
+  reportButton: {
+    minHeight: 56,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: layout.radius.button,
+    backgroundColor: colors.unselected,
+  },
   done: {
     marginTop: 'auto',
+    gap: 12,
   },
 });

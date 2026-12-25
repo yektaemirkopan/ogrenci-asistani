@@ -55,8 +55,11 @@ export default function ResultScreen() {
     busy.current = false;
   };
 
+  // Editing starts from Study or Report; go back to that one.
+  const leaveEdit = () => (router.canGoBack() ? router.back() : router.replace('/'));
+
   const next = async () => {
-    if (!groupId) router.dismissTo('/');
+    if (!groupId) leaveEdit();
     else if (!last) setIndex(index + 1);
     else if ((await loadGroupResults(db, groupId)).length === 0) router.dismissTo('/');
     else router.replace({ pathname: '/saved', params: { groupId } });
@@ -89,7 +92,7 @@ export default function ResultScreen() {
     });
 
   const back = !groupId
-    ? { label: s.result.cancel, onPress: () => router.dismissTo('/') }
+    ? { label: s.result.cancel, onPress: leaveEdit }
     : index === 0
       ? { label: s.result.backToSession, onPress: () => backToSession(groupId) }
       : null;

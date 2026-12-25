@@ -6,6 +6,7 @@ export type TopicNode = {
 };
 
 export type TopicPath = {
+  subjectId: string;
   subjectName: string;
   /** Null when the topic is the subject itself. */
   topicName: string | null;
@@ -20,16 +21,18 @@ export function topicPath(topics: ReadonlyMap<string, TopicNode>, id: string): T
 
   const visited = new Set([topic]);
   let top = topic;
+  let subjectId = id;
   let deleted = topic.deleted;
   while (top.parentId !== null) {
     const parent = topics.get(top.parentId);
     if (!parent || visited.has(parent)) break;
     visited.add(parent);
+    subjectId = top.parentId;
     top = parent;
     deleted ||= parent.deleted;
   }
 
-  return { subjectName: top.name, topicName: top === topic ? null : topic.name, deleted };
+  return { subjectId, subjectName: top.name, topicName: top === topic ? null : topic.name, deleted };
 }
 
 /** "Matematik, Fonksiyonlar", or only the subject. */

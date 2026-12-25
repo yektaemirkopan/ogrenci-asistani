@@ -12,15 +12,30 @@ const topics = new Map<string, TopicNode>([
 
 describe('topicPath', () => {
   it('has no topic name for a subject', () => {
-    expect(topicPath(topics, 'mat')).toEqual({ subjectName: 'Matematik', topicName: null, deleted: false });
+    expect(topicPath(topics, 'mat')).toEqual({
+      subjectId: 'mat',
+      subjectName: 'Matematik',
+      topicName: null,
+      deleted: false,
+    });
   });
 
   it('names the subject and the chosen subtopic', () => {
-    expect(topicPath(topics, 'ters')).toEqual({ subjectName: 'Matematik', topicName: 'Ters fonksiyon', deleted: false });
+    expect(topicPath(topics, 'ters')).toEqual({
+      subjectId: 'mat',
+      subjectName: 'Matematik',
+      topicName: 'Ters fonksiyon',
+      deleted: false,
+    });
   });
 
   it('counts a topic as deleted when its subject is deleted', () => {
-    expect(topicPath(topics, 'konu')).toEqual({ subjectName: 'Eski ders', topicName: 'Konu', deleted: true });
+    expect(topicPath(topics, 'konu')).toEqual({
+      subjectId: 'eski',
+      subjectName: 'Eski ders',
+      topicName: 'Konu',
+      deleted: true,
+    });
   });
 
   it('is null for an unknown topic', () => {
@@ -28,7 +43,7 @@ describe('topicPath', () => {
   });
 
   it('stops when topics point at each other', () => {
-    expect(topicPath(topics, 'a')).toEqual({ subjectName: 'B', topicName: 'A', deleted: false });
+    expect(topicPath(topics, 'a')).toEqual({ subjectId: 'b', subjectName: 'B', topicName: 'A', deleted: false });
   });
 });
 

@@ -19,15 +19,16 @@
 - Veritabanı tabloları, geçişler ve Çalış ekranının veri bağlantısı yapıldı (25 Aralık). İlker telefonunda sorunsuz açtı.
 - Ders ve konu seçimi, ekleme yapıldı (25 Aralık). Ad değiştirme, silme ve birleştirme yok.
 - Oturum ekranı yapıldı: süre, duraklatma, mola, ders değiştirme, uygulama kapanınca kurtarma (25 Aralık). İlker telefonunda sorunsuz denedi.
-- Sonuç girişi, saat düzeltme ve kaydedildi ekranı yapıldı (25 Aralık). Kaydedildi ekranında "Raporu gör" henüz yok.
+- Sonuç girişi, saat düzeltme ve kaydedildi ekranı yapıldı (25 Aralık).
 - Arşive soru ekleme (kamera ve galeri) ve Yanlışlarım listesi yapıldı (25 Aralık).
-- Yanlışlarım tamamlandı: arama, filtre, soru ayrıntısı, tekrar deneme, geri alma. Sonuç ekranına oturum silme eklendi (25 Aralık). Telefonda henüz denenmedi. Arşivden soru silme yok.
+- Yanlışlarım tamamlandı: arama, filtre, soru ayrıntısı, tekrar deneme, geri alma. Sonuç ekranına oturum silme eklendi (25 Aralık). Arşivden soru silme yok.
+- Rapor yapıldı: aralıklar, süre grafiği, sonuçlar, dersler, arşiv özeti, oturum listesi (25 Aralık). Telefonda henüz denenmedi.
 
 **Yapılmadı**
 - README (şu an Expo şablonunun README'si duruyor) ve lisans dosyası yok.
 - Taslak gerçek bir telefonda denenmedi, öğrencilere de henüz gösterildiği bilinmiyor.
 
-**Sıradaki iş:** Raporlar ve grafik. Ayrıntı 6. bölümde.
+**Sıradaki iş:** Büyük yazı, ekran okuyucu ve eski Android telefon denemesi, README ve lisans. Ayrıntı 6. bölümde.
 
 **Kod yapısı (öneri):** Sekmeler `src/app/(tabs)/` içinde, JavaScript sekmeleriyle (`Tabs`). Oturum, sonuç ve soru ekranları sekmelerin üstüne kök Stack'e eklenir, böylece sekme çubuğu gizlenir. Dil dosyaları `src/i18n/`, tema `src/theme/`, veritabanı geçişleri ve sorguları `src/db/`, saf hesaplar ve testleri `src/lib/`.
 
@@ -150,6 +151,8 @@ Fotoğraf, ders ve konu, sonuç (yanlış veya boş), zorluk. Oturumdan gelindiy
 
 - Gün, Hafta (son 7 gün), Ay (son 30 gün), Özel aralık.
 - Toplam süre ve bir önceki eşit aralıkla fark. Günlük süre grafiği, sütuna dokununca o günün süresi.
+- Oturum başladığı güne sayılır. 31 günden uzun aralıkta her sütun bir ya da daha çok haftadır.
+- En altta aralığın oturumları listelenir, eski oturumlar buradan düzeltilir ve silinir. (Karar, 25 Aralık)
 - Doğru, yanlış, boş dağılımı ve başarı oranı. Derse dokununca konuları açılır. Altta arşiv özeti.
 
 ## 5. Görünüm
@@ -187,14 +190,14 @@ Taslaktaki "Aa" düğmesi büyük yazıyı denemek içindi. Uygulamada telefonun
 **2. hafta: oturum ve sonuç**
 - [x] Ders ve konu seçimi, ekleme
 - [x] Oturum ekranı, uygulama kapanınca kurtarma
-- [x] Sonuç girişi, geçmiş oturumu düzeltme (şimdilik yalnız bugünün oturumları listeleniyor)
+- [x] Sonuç girişi, geçmiş oturumu düzeltme
 
 **3. hafta: arşiv**
 - [x] Fotoğraf çekme ve saklama, soru ekleme
 - [x] Yanlışlarım, arama, filtre, tekrar deneme
 
 **4. hafta: rapor**
-- [ ] Raporlar ve grafik
+- [x] Raporlar ve grafik
 - [ ] Büyük yazı, ekran okuyucu ve eski Android telefon denemesi
 
 **Sonra:** e-posta kaydı, bulut senkronu, 0.1 kabul testi. Genel hedef mart ortası, mayıstaki AP sınavlarından önce. Bu bir taahhüt değil.
