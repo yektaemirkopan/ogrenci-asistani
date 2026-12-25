@@ -14,8 +14,11 @@ import {
 import { useStrings } from '@/i18n';
 import type { BreakKind } from '@/lib/live';
 
-/** The running session and what can be done with it. `onEnded` runs when none is left. */
-export function useLiveSession(onEnded: () => void) {
+/**
+ * The running session and what can be done with it. `onMissing` runs when
+ * there is none, `onFinished` after Finish with the sitting's group id.
+ */
+export function useLiveSession(onMissing: () => void, onFinished: (groupId: string) => void) {
   const db = useSQLiteContext();
   const s = useStrings();
   const [session, setSession] = useState<LiveSession | null>(null);
@@ -25,9 +28,9 @@ export function useLiveSession(onEnded: () => void) {
   const show = useCallback(
     (live: LiveSession | null) => {
       if (live) setSession(live);
-      else onEnded();
+      else onMissing();
     },
-    [onEnded],
+    [onMissing],
   );
 
   useEffect(() => {
@@ -37,12 +40,13 @@ export function useLiveSession(onEnded: () => void) {
   if (error !== null) throw error;
 
   /** One write at a time, so a double tap counts once. */
-  const write = async (task: (sessionId: string) => Promise<void>) => {
+  const write = async (task: (sessionId: string) => Promise<void>, after?: (groupId: string) => void) => {
     if (busy.current || session === null) return;
     busy.current = true;
     try {
       await task(session.id);
-      show(await loadLiveSession(db));
+      if (after) after(session.groupId);
+      else show(await loadLiveSession(db));
     } catch {
       Alert.alert(s.common.errorTitle, s.common.saveError);
     }
@@ -56,6 +60,6 @@ export function useLiveSession(onEnded: () => void) {
     resume: () => write((sessionId) => endBreak(db, { sessionId, now: Date.now() })),
     changeTopic: (topicId: string) =>
       write((sessionId) => switchTopic(db, { sessionId, newId: randomUUID(), topicId, now: Date.now() })),
-    finish: () => write((sessionId) => finishSession(db, { sessionId, now: Date.now() })),
+    finish: () => write((sessionId) => finishSession(db, { sessionId, now: Date.now() }), onFinished),
   };
 }

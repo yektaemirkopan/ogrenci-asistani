@@ -24,6 +24,8 @@ export const colors = {
   accent: '#E8A33D',
   textOnAccent: '#1E1A10',
   correct: '#12806A',
+  errorBackground: '#FBE3D8',
+  errorText: '#7A2E08',
   wrongChart: '#D9622B',
   wrongButton: '#C2501C',
   blankChart: '#7F928B',

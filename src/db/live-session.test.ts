@@ -1,5 +1,13 @@
 import type { Db } from './db';
-import { endBreak, finishSession, loadLiveSession, startBreak, startSession, switchTopic } from './live-session';
+import {
+  endBreak,
+  finishSession,
+  loadLiveSession,
+  reopenSession,
+  startBreak,
+  startSession,
+  switchTopic,
+} from './live-session';
 import { migrate } from './migrations';
 import { loadStudyHome } from './study';
 import { createTestDb } from './test-db';
@@ -31,6 +39,7 @@ describe('live session', () => {
     const db = await setup();
     expect(await loadLiveSession(db)).toEqual({
       id: 's1',
+      groupId: 's1',
       topicId: 'opt',
       subjectName: 'Fizik',
       topicName: 'Optik',
@@ -91,6 +100,7 @@ describe('switchTopic', () => {
     await switchTopic(db, { sessionId: 's1', newId: 's2', topicId: 'kim', now: T0 + 20 * MIN });
     expect(await loadLiveSession(db)).toEqual({
       id: 's2',
+      groupId: 's1',
       topicId: 'kim',
       subjectName: 'Kimya',
       topicName: null,
@@ -114,5 +124,34 @@ describe('switchTopic', () => {
       switchTopic(db, { sessionId: 's1', newId: 's2', topicId: 'missing', now: T0 + MIN }),
     ).rejects.toThrow(/FOREIGN KEY/);
     expect((await loadLiveSession(db))?.id).toBe('s1');
+  });
+});
+
+describe('reopenSession', () => {
+  it('comes back paused, so time on the result screen is not study time', async () => {
+    const db = await setup();
+    await finishSession(db, { sessionId: 's1', now: T0 + 30 * MIN });
+    await reopenSession(db, { groupId: 's1', breakId: 'b1', now: T0 + 40 * MIN });
+    const live = await loadLiveSession(db);
+    expect(live?.id).toBe('s1');
+    expect(live?.breaks).toEqual([{ kind: 'pause', startedAt: T0 + 30 * MIN, endedAt: null }]);
+  });
+
+  it('continues the break that was open at the finish', async () => {
+    const db = await setup();
+    await startBreak(db, { id: 'b1', sessionId: 's1', kind: 'rest', now: T0 + 20 * MIN });
+    await finishSession(db, { sessionId: 's1', now: T0 + 30 * MIN });
+    await reopenSession(db, { groupId: 's1', breakId: 'b2', now: T0 + 40 * MIN });
+    expect((await loadLiveSession(db))?.breaks).toEqual([{ kind: 'rest', startedAt: T0 + 20 * MIN, endedAt: null }]);
+  });
+
+  it('reopens the last subject of the sitting', async () => {
+    const db = await setup();
+    await switchTopic(db, { sessionId: 's1', newId: 's2', topicId: 'kim', now: T0 + 10 * MIN });
+    await finishSession(db, { sessionId: 's2', now: T0 + 30 * MIN });
+    await reopenSession(db, { groupId: 's1', breakId: 'b1', now: T0 + 31 * MIN });
+    const live = await loadLiveSession(db);
+    expect(live?.id).toBe('s2');
+    expect(live?.parts.map((p) => p.id)).toEqual(['s1']);
   });
 });

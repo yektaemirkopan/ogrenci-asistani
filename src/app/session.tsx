@@ -21,7 +21,9 @@ export default function SessionScreen() {
     if (router.canGoBack()) router.back();
     else router.replace('/');
   }, []);
-  const { session, stop, resume, changeTopic, finish } = useLiveSession(leave);
+  const { session, stop, resume, changeTopic, finish } = useLiveSession(leave, (groupId) =>
+    router.replace({ pathname: '/result', params: { groupId } }),
+  );
 
   // Android's back button leaves the app like Home does; the session goes on.
   useEffect(() => {

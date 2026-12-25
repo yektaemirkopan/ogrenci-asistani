@@ -13,18 +13,19 @@
 - Dört ana ekranın tıklanabilir taslağı hazırlandı ve İlker beğendi (22 Aralık).
 
 - Expo SDK 58 projesi kuruldu, İlker'in Expo Go'su SDK 58 (22 Aralık). Bilgisayara Node.js 26 LTS kuruldu.
-- Renk, yazı tipi ve dil dosyaları (TR + EN), üç sekmeli ana menü ve Çalış ekranı yapıldı (22 Aralık). Oturum düzeltme şimdilik "Yakında" uyarısı açar.
+- Renk, yazı tipi ve dil dosyaları (TR + EN), üç sekmeli ana menü ve Çalış ekranı yapıldı (22 Aralık). 
 - İlker uygulamayı telefonunda Expo Go ile açtı (25 Aralık).
 - GitHub deposu kuruldu, şimdilik özel: https://github.com/yektaemirkopan/ogrenci-asistani (25 Aralık).
 - Veritabanı tabloları, geçişler ve Çalış ekranının veri bağlantısı yapıldı (25 Aralık). İlker telefonunda sorunsuz açtı.
 - Ders ve konu seçimi, ekleme yapıldı (25 Aralık). Ad değiştirme, silme ve birleştirme yok.
-- Oturum ekranı yapıldı: süre, duraklatma, mola, ders değiştirme, uygulama kapanınca kurtarma (25 Aralık). Telefonda henüz denenmedi. Bitir şimdilik sonuç sormadan Çalış ekranına döner.
+- Oturum ekranı yapıldı: süre, duraklatma, mola, ders değiştirme, uygulama kapanınca kurtarma (25 Aralık). İlker telefonunda sorunsuz denedi.
+- Sonuç girişi, saat düzeltme ve kaydedildi ekranı yapıldı (25 Aralık). Telefonda henüz denenmedi. Kaydedildi ekranında arşive soru ekleme ve "Raporu gör" henüz yok, kendi adımlarında eklenecek.
 
 **Yapılmadı**
 - README (şu an Expo şablonunun README'si duruyor) ve lisans dosyası yok.
 - Taslak gerçek bir telefonda denenmedi, öğrencilere de henüz gösterildiği bilinmiyor.
 
-**Sıradaki iş:** Sonuç girişi, geçmiş oturumu düzeltme. Bitir'den sonra açılır, aynı `group_id` ile kapanan her ders için ayrı sorulur. Ayrıntı 6. bölümde.
+**Sıradaki iş:** Arşiv: fotoğraf çekme ve saklama, soru ekleme. Ayrıntı 6. bölümde.
 
 **Kod yapısı (öneri):** Sekmeler `src/app/(tabs)/` içinde, JavaScript sekmeleriyle (`Tabs`). Oturum, sonuç ve soru ekranları sekmelerin üstüne kök Stack'e eklenir, böylece sekme çubuğu gizlenir. Dil dosyaları `src/i18n/`, tema `src/theme/`, veritabanı geçişleri ve sorguları `src/db/`, saf hesaplar ve testleri `src/lib/`.
 
@@ -123,7 +124,9 @@ Altta üç sekme: **Çalış**, **Yanlışlarım**, **Rapor**. Oturum, sonuç gi
 - Doğru + yanlış, soru sayısını geçerse açık bir uyarı çıkar ve kaydetme kapanır.
 - Hiç soru girmeden kaydedilebilir, konu çalışması sayılır.
 - "Saati düzelt" ile başlangıç ve bitiş değişir. Bitiş başlangıçtan küçükse ertesi gün kabul edilir.
-- İlk derste "Oturuma dön" ile geri dönülebilir.
+- Bitir'e basılınca oturum hemen kapanmış olarak yazılır. Uygulama sonuç girilmeden kapanırsa kayıt "Sonuç girilmedi" olarak kalır ve listeden girilir.
+- İlk derste "Oturuma dön" ile geri dönülebilir. Oturum duraklatılmış açılır, sonuç ekranında geçen süre sayılmaz.
+- Gelecekteki bir bitiş saati kabul edilmez.
 
 ### Kaydedildi (`06-kaydedildi.png`)
 
@@ -180,7 +183,7 @@ Taslaktaki "Aa" düğmesi büyük yazıyı denemek içindi. Uygulamada telefonun
 **2. hafta: oturum ve sonuç**
 - [x] Ders ve konu seçimi, ekleme
 - [x] Oturum ekranı, uygulama kapanınca kurtarma
-- [ ] Sonuç girişi, geçmiş oturumu düzeltme
+- [x] Sonuç girişi, geçmiş oturumu düzeltme (şimdilik yalnız bugünün oturumları listeleniyor)
 
 **3. hafta: arşiv**
 - [ ] Fotoğraf çekme ve saklama, soru ekleme

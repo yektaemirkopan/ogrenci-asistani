@@ -48,9 +48,6 @@ export default function StudyScreen() {
     starting.current = false;
   };
 
-  // Entering and editing results comes next.
-  const comingSoon = () => Alert.alert(s.common.comingSoonTitle, s.common.comingSoonBody, [{ text: s.common.ok }]);
-
   const starting = useRef(false);
 
   // A session left running, for example when the app was closed, opens by itself.
@@ -88,7 +85,13 @@ export default function StudyScreen() {
         {todaySessions.length === 0 ? (
           <Text style={styles.empty}>{s.study.emptyToday}</Text>
         ) : (
-          todaySessions.map((session) => <SessionRow key={session.id} session={session} onPress={comingSoon} />)
+          todaySessions.map((session) => (
+            <SessionRow
+              key={session.id}
+              session={session}
+              onPress={() => router.push({ pathname: '/result', params: { sessionId: session.id } })}
+            />
+          ))
         )}
       </View>
 
