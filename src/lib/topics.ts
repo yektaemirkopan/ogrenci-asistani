@@ -32,6 +32,11 @@ export function topicPath(topics: ReadonlyMap<string, TopicNode>, id: string): T
   return { subjectName: top.name, topicName: top === topic ? null : topic.name, deleted };
 }
 
+/** "Matematik, Fonksiyonlar", or only the subject. */
+export function pathTitle(path: TopicPath | null): string {
+  return [path?.subjectName, path?.topicName].filter(Boolean).join(', ');
+}
+
 /** The name as it is saved: no spaces around it, single spaces inside. */
 export function cleanTopicName(name: string): string {
   return name.trim().replace(/\s+/g, ' ').normalize('NFC');

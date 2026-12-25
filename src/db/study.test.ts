@@ -33,7 +33,7 @@ describe('loadStudyHome', () => {
   it('is empty for a new student', async () => {
     const db = createTestDb();
     await migrate(db);
-    expect(await loadStudyHome(db, NOW)).toEqual({ selection: null, todaySessions: [] });
+    expect(await loadStudyHome(db, NOW)).toEqual({ selection: null, hasLiveSession: false, todaySessions: [] });
   });
 
   it('subtracts breaks and adds up the questions', async () => {

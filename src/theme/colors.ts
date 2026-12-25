@@ -10,6 +10,9 @@ export const colors = {
   textOnPrimaryMuted: '#BFD3CB',
   /** Link color on the dark card ("Değiştir"). */
   linkOnPrimary: '#F2B65A',
+  /** Clock digits while a session is paused. */
+  clockStopped: '#8FAAA0',
+  dividerOnPrimary: '#2E5A52',
   textSecondary: '#3F524D',
   textSecondarySmall: '#4A5D57',
   /** Unselected chip or button, selected tab indicator. */

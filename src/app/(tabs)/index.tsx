@@ -1,8 +1,11 @@
-import { useSQLiteContext } from 'expo-sqlite';
-import { useState } from 'react';
+import { randomUUID } from 'expo-crypto';
+import { router } from 'expo-router';
+import { useSQLiteContext, type SQLiteDatabase } from 'expo-sqlite';
+import { useEffect, useRef, useState } from 'react';
 import { Alert, StyleSheet, Text, View } from 'react-native';
 
 import { Screen } from '@/components/screen';
+import { startSession } from '@/db/live-session';
 import { saveLastTopicId } from '@/db/study';
 import { SessionRow } from '@/features/study/session-row';
 import { SubjectCard } from '@/features/study/subject-card';
@@ -13,6 +16,9 @@ import { summarizeSessions } from '@/lib/sessions';
 import { formatDuration } from '@/lib/time';
 import { colors } from '@/theme/colors';
 import { text } from '@/theme/typography';
+
+const startNow = (db: SQLiteDatabase, topicId: string) =>
+  startSession(db, { id: randomUUID(), topicId, now: Date.now() });
 
 export default function StudyScreen() {
   const s = useStrings();
@@ -26,11 +32,35 @@ export default function StudyScreen() {
     setPicking(false);
   };
 
-  // Session and edit screens come next.
+  const start = async () => {
+    if (selection === null) {
+      setPicking(true);
+      return;
+    }
+    if (starting.current) return;
+    starting.current = true;
+    try {
+      await startNow(db, selection.topicId);
+      router.push('/session');
+    } catch {
+      Alert.alert(s.common.errorTitle, s.common.saveError);
+    }
+    starting.current = false;
+  };
+
+  // Entering and editing results comes next.
   const comingSoon = () => Alert.alert(s.common.comingSoonTitle, s.common.comingSoonBody, [{ text: s.common.ok }]);
 
+  const starting = useRef(false);
+
+  // A session left running, for example when the app was closed, opens by itself.
+  const hasLiveSession = home?.hasLiveSession ?? false;
+  useEffect(() => {
+    if (hasLiveSession) router.push('/session');
+  }, [hasLiveSession]);
+
   // The database answers within a moment. Until then show nothing, not an empty day.
-  if (home === null) return <Screen>{null}</Screen>;
+  if (home === null || hasLiveSession) return <Screen>{null}</Screen>;
 
   const { selection, todaySessions } = home;
   const totals = summarizeSessions(todaySessions);
@@ -41,7 +71,7 @@ export default function StudyScreen() {
         {s.study.title}
       </Text>
 
-      <SubjectCard selection={selection} onChange={() => setPicking(true)} onStart={comingSoon} />
+      <SubjectCard selection={selection} onChange={() => setPicking(true)} onStart={start} />
 
       <View style={styles.today}>
         <View style={styles.todayHeader}>

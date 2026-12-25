@@ -1,4 +1,4 @@
-import { dayBounds, formatClockRange, formatDuration, workDurationMs } from './time';
+import { dayBounds, formatTimer, formatClockRange, formatDuration, workDurationMs } from './time';
 
 const MIN = 60_000;
 const HOUR = 60 * MIN;
@@ -97,5 +97,17 @@ describe('dayBounds', () => {
       start: new Date(2026, 11, 31).getTime(),
       end: new Date(2027, 0, 1).getTime(),
     });
+  });
+});
+
+describe('formatTimer', () => {
+  it.each([
+    [0, '00:00'],
+    [59_999, '00:59'],
+    [32 * MIN + 14_000, '32:14'],
+    [HOUR + 5 * MIN + 9_000, '1:05:09'],
+    [-1, '00:00'],
+  ])('shows %d ms as %s', (ms, expected) => {
+    expect(formatTimer(ms)).toBe(expected);
   });
 });

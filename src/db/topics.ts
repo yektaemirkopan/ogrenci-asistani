@@ -1,4 +1,4 @@
-import { cleanTopicName, sameTopicName } from '@/lib/topics';
+import { cleanTopicName, sameTopicName, type TopicNode } from '@/lib/topics';
 
 import type { Db } from './db';
 
@@ -15,6 +15,17 @@ export function loadTopics(db: Db): Promise<Topic[]> {
     'SELECT id, name, parent_id AS parentId FROM topics WHERE deleted_at IS NULL ORDER BY created_at, rowid',
     [],
   );
+}
+
+/** Every topic by id, deleted ones too, so old sessions keep their names. */
+export async function loadTopicNodes(db: Db): Promise<Map<string, TopicNode>> {
+  const rows = await db.getAllAsync<{
+    id: string;
+    name: string;
+    parentId: string | null;
+    deletedAt: number | null;
+  }>('SELECT id, name, parent_id AS parentId, deleted_at AS deletedAt FROM topics', []);
+  return new Map(rows.map((t) => [t.id, { name: t.name, parentId: t.parentId, deleted: t.deletedAt !== null }]));
 }
 
 /**

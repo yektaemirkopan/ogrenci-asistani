@@ -1,8 +1,9 @@
 import { questionCount } from '@/lib/sessions';
 import { dayBounds, workDurationMs, type TimeSpan } from '@/lib/time';
-import { topicPath, type TopicNode, type TopicPath } from '@/lib/topics';
+import { pathTitle, topicPath, type TopicPath } from '@/lib/topics';
 
 import type { Db } from './db';
+import { loadTopicNodes } from './topics';
 
 export type StudySelection = Pick<TopicPath, 'subjectName' | 'topicName'> & {
   /** The topic's id, or the subject's when no topic is chosen. */
@@ -22,6 +23,8 @@ export type TodaySession = {
 
 export type StudyHome = {
   selection: StudySelection | null;
+  /** True when a session is running, also after the app was closed. */
+  hasLiveSession: boolean;
   /** Finished sessions that started today, newest first. */
   todaySessions: TodaySession[];
 };
@@ -44,15 +47,7 @@ const TODAY = 'deleted_at IS NULL AND ended_at IS NOT NULL AND started_at >= ? A
 export async function loadStudyHome(db: Db, now: number): Promise<StudyHome> {
   const { start, end } = dayBounds(now);
 
-  const topicRows = await db.getAllAsync<{
-    id: string;
-    name: string;
-    parentId: string | null;
-    deletedAt: number | null;
-  }>('SELECT id, name, parent_id AS parentId, deleted_at AS deletedAt FROM topics', []);
-  const topics = new Map<string, TopicNode>(
-    topicRows.map((t) => [t.id, { name: t.name, parentId: t.parentId, deleted: t.deletedAt !== null }]),
-  );
+  const topics = await loadTopicNodes(db);
 
   const sessions = await db.getAllAsync<SessionRow>(
     `SELECT id, topic_id AS topicId, started_at AS startedAt, ended_at AS endedAt, correct, wrong, blank
@@ -70,17 +65,22 @@ export async function loadStudyHome(db: Db, now: number): Promise<StudyHome> {
   const lastTopic = await db.getFirstAsync<{ value: string }>('SELECT value FROM settings WHERE key = ?', [LAST_TOPIC]);
   const selected = lastTopic ? topicPath(topics, lastTopic.value) : null;
 
+  const live = await db.getFirstAsync<{ id: string }>(
+    'SELECT id FROM sessions WHERE ended_at IS NULL AND deleted_at IS NULL LIMIT 1',
+    [],
+  );
+
   return {
     selection:
       lastTopic && selected && !selected.deleted
         ? { topicId: lastTopic.value, subjectName: selected.subjectName, topicName: selected.topicName }
         : null,
+    hasLiveSession: live !== null,
     todaySessions: sessions.map((s) => {
-      const path = topicPath(topics, s.topicId);
       const { correct, wrong, blank } = s;
       return {
         id: s.id,
-        title: [path?.subjectName, path?.topicName].filter(Boolean).join(', '),
+        title: pathTitle(topicPath(topics, s.topicId)),
         startedAt: s.startedAt,
         endedAt: s.endedAt,
         durationMs: workDurationMs(

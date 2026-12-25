@@ -68,6 +68,14 @@ export function formatDuration(ms: number, units: DurationUnits): string {
 
 const twoDigits = (n: number) => String(n).padStart(2, '0');
 
+/** Running clock: "32:14", or "1:05:09" from one hour on. */
+export function formatTimer(ms: number): string {
+  const total = Math.max(0, Math.floor(ms / SECOND));
+  const hours = Math.floor(total / 3600);
+  const rest = `${twoDigits(Math.floor(total / 60) % 60)}:${twoDigits(total % 60)}`;
+  return hours > 0 ? `${hours}:${rest}` : rest;
+}
+
 /** Local wall-clock time, "07:05". */
 export function formatClock(timestamp: number): string {
   const d = new Date(timestamp);
