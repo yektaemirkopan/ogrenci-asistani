@@ -27,7 +27,7 @@
 - Üç sekme İlker'in yeni tasarımına göre yenilendi (25 Aralık). Oturum ekranı da aynı görünüme uyarlandı.
 
 **Yapılmadı**
-- Uygulama simgesi hâlâ Expo şablonunun simgesi.
+- Uygulama simgesi ve açılış ekranı eklendi: yeşil zeminde açık kitap ve saat, kaynağı `docs/yeni-arayuz/simge.svg` (Karar, 25 Aralık). Gerçek telefonda ancak kurulum dosyasıyla görülebilir, henüz denenmedi.
 - Taslak gerçek bir telefonda denenmedi, öğrencilere de henüz gösterildiği bilinmiyor.
 
 **Sıradaki iş:** Büyük yazı, ekran okuyucu ve eski Android telefon denemesi. Sonra e-posta kaydı ve bulut senkronu için hizmet seçimi (8. bölüm). Ayrıntı 6. bölümde.
