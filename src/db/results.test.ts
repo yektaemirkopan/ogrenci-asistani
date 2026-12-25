@@ -22,11 +22,13 @@ async function setup() {
 
 const first = {
   id: 's1',
+  topicId: 'fiz',
   title: 'Fizik',
   startedAt: T0,
   endedAt: T0 + 10 * MIN,
   breaks: [{ kind: 'rest', startedAt: T0 + 5 * MIN, endedAt: T0 + 10 * MIN }],
   result: null,
+  archivedCount: 0,
 };
 
 describe('results', () => {

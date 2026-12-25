@@ -48,7 +48,15 @@
           }
         }
       ],
-      "expo-sqlite"
+      "expo-sqlite",
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Soru fotoğrafı çekmek için kamera kullanılır. Fotoğraflar telefonunda kalır.",
+          "photosPermission": "Soru fotoğrafı seçmek için fotoğraflarına erişilir. Fotoğraflar telefonunda kalır.",
+          "microphonePermission": false
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

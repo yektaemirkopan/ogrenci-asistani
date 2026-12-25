@@ -1,4 +1,4 @@
-import { dayBounds, formatTimer, formatClockRange, formatDuration, workDurationMs } from './time';
+import { dayBounds, daysAgo, formatTimer, formatClockRange, formatDuration, workDurationMs } from './time';
 
 const MIN = 60_000;
 const HOUR = 60 * MIN;
@@ -109,5 +109,17 @@ describe('formatTimer', () => {
     [-1, '00:00'],
   ])('shows %d ms as %s', (ms, expected) => {
     expect(formatTimer(ms)).toBe(expected);
+  });
+});
+
+describe('daysAgo', () => {
+  const now = new Date(2027, 0, 1, 0, 5).getTime();
+
+  it.each([
+    [new Date(2027, 0, 1, 0, 1), 0],
+    [new Date(2026, 11, 31, 23, 59), 1],
+    [new Date(2026, 11, 25, 12), 7],
+  ])('counts calendar days for %s', (date, expected) => {
+    expect(daysAgo(date.getTime(), now)).toBe(expected);
   });
 });

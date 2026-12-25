@@ -9,12 +9,15 @@ import { loadTopicNodes } from './topics';
 /** A finished session as the result screens need it. */
 export type FinishedSession = {
   id: string;
+  topicId: string;
   title: string;
   startedAt: number;
   endedAt: number;
   breaks: LiveBreak[];
   /** Null until the student saves one. */
   result: SessionResult | null;
+  /** Questions archived from this session. They do not change its counts. */
+  archivedCount: number;
 };
 
 type Row = {
@@ -25,11 +28,14 @@ type Row = {
   correct: number | null;
   wrong: number | null;
   blank: number | null;
+  archivedCount: number;
 };
 
 async function loadFinished(db: Db, where: string, params: SqlValue[]): Promise<FinishedSession[]> {
   const rows = await db.getAllAsync<Row>(
-    `SELECT id, topic_id AS topicId, started_at AS startedAt, ended_at AS endedAt, correct, wrong, blank
+    `SELECT id, topic_id AS topicId, started_at AS startedAt, ended_at AS endedAt, correct, wrong, blank,
+       (SELECT COUNT(DISTINCT a.question_id) FROM attempts a JOIN questions q ON q.id = a.question_id
+        WHERE a.session_id = sessions.id AND a.deleted_at IS NULL AND q.deleted_at IS NULL) AS archivedCount
      FROM sessions
      WHERE ${where} AND ended_at IS NOT NULL AND deleted_at IS NULL ORDER BY started_at, rowid`,
     params,
@@ -37,14 +43,16 @@ async function loadFinished(db: Db, where: string, params: SqlValue[]): Promise<
   const topics = await loadTopicNodes(db);
 
   const sessions: FinishedSession[] = [];
-  for (const { id, topicId, startedAt, endedAt, correct, wrong, blank } of rows) {
+  for (const { id, topicId, startedAt, endedAt, correct, wrong, blank, archivedCount } of rows) {
     sessions.push({
       id,
+      topicId,
       title: pathTitle(topicPath(topics, topicId)),
       startedAt,
       endedAt,
       breaks: await loadBreaks(db, id),
       result: correct === null || wrong === null || blank === null ? null : { correct, wrong, blank },
+      archivedCount,
     });
   }
   return sessions;

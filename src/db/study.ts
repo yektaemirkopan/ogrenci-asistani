@@ -43,6 +43,18 @@ const LAST_TOPIC = 'last_topic_id';
 
 const TODAY = 'deleted_at IS NULL AND ended_at IS NOT NULL AND started_at >= ? AND started_at < ?';
 
+/** Names for a chosen topic. Null when it or its subject was deleted. */
+export async function loadSelection(db: Db, topicId: string): Promise<StudySelection | null> {
+  const path = topicPath(await loadTopicNodes(db), topicId);
+  return path && !path.deleted ? { topicId, subjectName: path.subjectName, topicName: path.topicName } : null;
+}
+
+/** The subject and topic chosen last. */
+export async function loadLastSelection(db: Db): Promise<StudySelection | null> {
+  const last = await db.getFirstAsync<{ value: string }>('SELECT value FROM settings WHERE key = ?', [LAST_TOPIC]);
+  return last ? loadSelection(db, last.value) : null;
+}
+
 /** Everything the Study tab shows. */
 export async function loadStudyHome(db: Db, now: number): Promise<StudyHome> {
   const { start, end } = dayBounds(now);
@@ -62,19 +74,13 @@ export async function loadStudyHome(db: Db, now: number): Promise<StudyHome> {
     [start, end],
   );
 
-  const lastTopic = await db.getFirstAsync<{ value: string }>('SELECT value FROM settings WHERE key = ?', [LAST_TOPIC]);
-  const selected = lastTopic ? topicPath(topics, lastTopic.value) : null;
-
   const live = await db.getFirstAsync<{ id: string }>(
     'SELECT id FROM sessions WHERE ended_at IS NULL AND deleted_at IS NULL LIMIT 1',
     [],
   );
 
   return {
-    selection:
-      lastTopic && selected && !selected.deleted
-        ? { topicId: lastTopic.value, subjectName: selected.subjectName, topicName: selected.topicName }
-        : null,
+    selection: await loadLastSelection(db),
     hasLiveSession: live !== null,
     todaySessions: sessions.map((s) => {
       const { correct, wrong, blank } = s;

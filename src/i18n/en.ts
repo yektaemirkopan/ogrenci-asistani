@@ -3,6 +3,7 @@ import type { Strings } from './tr';
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 export const en: Strings = {
+  locale: 'en',
   units: { second: 's', minute: 'min', hour: 'h' },
   tabs: {
     study: 'Study',
@@ -72,6 +73,12 @@ export const en: Strings = {
     onPhone: 'It is on your phone. No internet needed.',
     line: (total, correct, wrong, blank) =>
       `${plural(total, 'question', 'questions')}: ${correct} correct, ${wrong} wrong, ${blank} blank`,
+    mistakes: (title, wrong, blank) =>
+      `${title}: ${[wrong > 0 && `${wrong} wrong`, blank > 0 && `${blank} blank`].filter(Boolean).join(', ')}`,
+    archiveHint: 'Add the questions you want to the archive, then try them again.',
+    archived: (n, total) => `${plural(n, 'question', 'questions')} in the archive. The session total stayed ${total}.`,
+    archive: 'Add to archive',
+    archiveMore: 'Add another question',
     done: 'Done',
   },
   picker: {
@@ -87,6 +94,34 @@ export const en: Strings = {
   },
   archive: {
     title: 'Mistakes',
+    add: 'Add question',
+    empty: 'Your archive is empty. Add photos of questions you got wrong or left blank, then try them again.',
+    today: 'today',
+    yesterday: 'yesterday',
+    attempts: (n) => plural(n, 'attempt', 'attempts'),
+    results: { correct: 'Correct', wrong: 'Wrong', blank: 'Blank' },
+    photo: 'Question photo',
+    photoMissing: 'The photo is not on this phone',
+  },
+  addQuestion: {
+    title: 'Add a question',
+    takePhoto: 'Take a photo',
+    retake: 'Retake',
+    fromGallery: 'Choose from gallery',
+    staysOnPhone: 'The photo stays on this phone only.',
+    photoError: 'Could not get the photo. Try again.',
+    cameraOffTitle: 'Camera access is off',
+    cameraOffBody: 'Turn on camera access in your phone settings to take photos. You can also choose one from the gallery.',
+    openSettings: 'Open settings',
+    result: 'Result',
+    difficulty: 'Difficulty',
+    easy: 'Easy',
+    medium: 'Medium',
+    hard: 'Hard',
+    linked: (total) => `This question is linked to the session you just finished. Its total stays ${total}.`,
+    photoFirst: 'Add a photo first',
+    topicFirst: 'Choose a subject first',
+    save: 'Add to archive',
   },
   report: {
     title: 'Report',

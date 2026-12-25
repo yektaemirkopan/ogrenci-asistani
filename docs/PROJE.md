@@ -19,13 +19,14 @@
 - Veritabanı tabloları, geçişler ve Çalış ekranının veri bağlantısı yapıldı (25 Aralık). İlker telefonunda sorunsuz açtı.
 - Ders ve konu seçimi, ekleme yapıldı (25 Aralık). Ad değiştirme, silme ve birleştirme yok.
 - Oturum ekranı yapıldı: süre, duraklatma, mola, ders değiştirme, uygulama kapanınca kurtarma (25 Aralık). İlker telefonunda sorunsuz denedi.
-- Sonuç girişi, saat düzeltme ve kaydedildi ekranı yapıldı (25 Aralık). Telefonda henüz denenmedi. Kaydedildi ekranında arşive soru ekleme ve "Raporu gör" henüz yok, kendi adımlarında eklenecek.
+- Sonuç girişi, saat düzeltme ve kaydedildi ekranı yapıldı (25 Aralık). Kaydedildi ekranında "Raporu gör" henüz yok.
+- Arşive soru ekleme (kamera ve galeri) ve Yanlışlarım listesi yapıldı (25 Aralık). Telefonda henüz denenmedi.
 
 **Yapılmadı**
 - README (şu an Expo şablonunun README'si duruyor) ve lisans dosyası yok.
 - Taslak gerçek bir telefonda denenmedi, öğrencilere de henüz gösterildiği bilinmiyor.
 
-**Sıradaki iş:** Arşiv: fotoğraf çekme ve saklama, soru ekleme. Ayrıntı 6. bölümde.
+**Sıradaki iş:** Yanlışlarım: arama, filtre, soru ayrıntısı, tekrar deneme. Ayrıntı 6. bölümde.
 
 **Kod yapısı (öneri):** Sekmeler `src/app/(tabs)/` içinde, JavaScript sekmeleriyle (`Tabs`). Oturum, sonuç ve soru ekranları sekmelerin üstüne kök Stack'e eklenir, böylece sekme çubuğu gizlenir. Dil dosyaları `src/i18n/`, tema `src/theme/`, veritabanı geçişleri ve sorguları `src/db/`, saf hesaplar ve testleri `src/lib/`.
 
@@ -84,6 +85,7 @@
 
 - `correct`, `wrong`, `blank` sonuç girilene kadar boştur. Konu çalışmasında 0 yazılır. (Karar, 25 Aralık)
 - `difficulty`: `easy`, `medium`, `hard`.
+- `image_uri` tam yol değil, uygulama klasörü içindeki yoldur (`questions/<id>.jpg`). iOS klasörün yerini güncellemede değiştirebilir.
 - `group_id`: tek oturuşta ders değiştirilince oluşan kayıtları birbirine bağlar.
 - Başlat'a basıldığı anda kayıt veritabanına yazılır. Uygulama kapanıp açılınca `ended_at` boş olan oturum bulunur ve ekran oradan sürer.
 - `code` iki cihazda çakışabilir. Kayıtları birbirine bağlamak için hep `id` kullan.
@@ -186,7 +188,7 @@ Taslaktaki "Aa" düğmesi büyük yazıyı denemek içindi. Uygulamada telefonun
 - [x] Sonuç girişi, geçmiş oturumu düzeltme (şimdilik yalnız bugünün oturumları listeleniyor)
 
 **3. hafta: arşiv**
-- [ ] Fotoğraf çekme ve saklama, soru ekleme
+- [x] Fotoğraf çekme ve saklama, soru ekleme
 - [ ] Yanlışlarım, arama, filtre, tekrar deneme
 
 **4. hafta: rapor**
@@ -219,5 +221,6 @@ Taslaktaki "Aa" düğmesi büyük yazıyı denemek içindi. Uygulamada telefonun
 - Başarı oranı formülü ve 4. bölümdeki öneriler İlker'in son onayını bekliyor. Taslağı 3-5 öğrenciye gösterip "20 soru çözdün, 3 yanlışın var, kaydet" denecek ve takıldıkları yer not edilecek.
 - Bulut, e-posta doğrulama ve senkron için hangi hizmetin kullanılacağı seçilmedi.
 - KVKK: aydınlatma metni, silme hakkı, saklama süresi, sunucunun ülkesi, 18 yaş altı için ebeveyn izni. E-posta kaydı yayına çıkmadan çözülmeli.
+- Telefonun kendi yedeği (iCloud, Google) uygulama klasörünü ve soru fotoğraflarını da kapsayabilir. "Görseller yalnız cihazda kalır" kuralı için mağaza sürümünden önce karar verilmeli.
 - Soru kesme ve OCR ayrıntıları (0.2).
 - Rakip araştırması doğrulanmadı, "tek" veya "ilk" gibi iddialar kullanma.

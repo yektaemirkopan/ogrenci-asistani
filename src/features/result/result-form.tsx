@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import Svg, { Path } from 'react-native-svg';
 
+import { BackButton } from '@/components/back-button';
 import { MainButton } from '@/components/main-button';
 import type { FinishedSession } from '@/db/results';
 import { useStrings } from '@/i18n';
@@ -66,20 +66,7 @@ export function ResultForm({ session, step, back, saveLabel, onSave }: Props) {
       <KeyboardAvoidingView behavior="padding" style={styles.safe}>
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           <View style={styles.top}>
-            {back ? (
-              <Pressable onPress={back.onPress} accessibilityRole="button" style={styles.back}>
-                <Svg width={20} height={20} viewBox="0 0 20 20" fill="none">
-                  <Path
-                    d="M12.5 4.5 7 10l5.5 5.5"
-                    stroke={colors.primary}
-                    strokeWidth={2.2}
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </Svg>
-                <Text style={styles.backLabel}>{back.label}</Text>
-              </Pressable>
-            ) : null}
+            {back ? <BackButton label={back.label} onPress={back.onPress} /> : null}
             {step ? <Text style={styles.step}>{step}</Text> : null}
           </View>
 
@@ -191,16 +178,6 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
-  },
-  back: {
-    minHeight: layout.minTouch,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  backLabel: {
-    ...text.bodyStrong,
-    color: colors.primary,
   },
   step: {
     ...text.body,

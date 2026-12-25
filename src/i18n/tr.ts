@@ -1,5 +1,7 @@
 /** Turkish texts. This file defines the shape every other language must follow. */
 export const tr = {
+  /** For month names. */
+  locale: 'tr',
   units: { second: 'sn', minute: 'dk', hour: 'sa' },
   tabs: {
     study: 'Çalış',
@@ -70,6 +72,12 @@ export const tr = {
     onPhone: 'Kayıt telefonunda. İnternet gerekmez.',
     line: (total: number, correct: number, wrong: number, blank: number) =>
       `${total} soru: ${correct} doğru, ${wrong} yanlış, ${blank} boş`,
+    mistakes: (title: string, wrong: number, blank: number) =>
+      `${title}: ${[wrong > 0 && `${wrong} yanlış`, blank > 0 && `${blank} boş`].filter(Boolean).join(', ')}`,
+    archiveHint: 'İstediğin soruları arşive ekle, sonra tekrar çöz.',
+    archived: (n: number, total: number) => `${n} soru arşivde. Oturum toplamı ${total} olarak kaldı.`,
+    archive: 'Arşive soru ekle',
+    archiveMore: 'Bir soru daha ekle',
     done: 'Bitti',
   },
   picker: {
@@ -85,6 +93,34 @@ export const tr = {
   },
   archive: {
     title: 'Yanlışlarım',
+    add: 'Soru ekle',
+    empty: 'Arşivin boş. Yanlış ya da boş bıraktığın soruların fotoğrafını ekle, sonra tekrar çöz.',
+    today: 'bugün',
+    yesterday: 'dün',
+    attempts: (n: number) => `${n} deneme`,
+    results: { correct: 'Doğru', wrong: 'Yanlış', blank: 'Boş' },
+    photo: 'Soru fotoğrafı',
+    photoMissing: 'Fotoğraf bu telefonda yok',
+  },
+  addQuestion: {
+    title: 'Arşive soru ekle',
+    takePhoto: 'Fotoğraf çek',
+    retake: 'Yeniden çek',
+    fromGallery: 'Galeriden seç',
+    staysOnPhone: 'Fotoğraf yalnız bu telefonda kalır.',
+    photoError: 'Fotoğraf alınamadı. Tekrar dene.',
+    cameraOffTitle: 'Kamera izni kapalı',
+    cameraOffBody: 'Fotoğraf çekmek için telefon ayarlarından kamera iznini aç. İstersen galeriden de seçebilirsin.',
+    openSettings: 'Ayarları aç',
+    result: 'Sonuç',
+    difficulty: 'Zorluk',
+    easy: 'Kolay',
+    medium: 'Orta',
+    hard: 'Zor',
+    linked: (total: number) => `Bu soru az önceki oturuma bağlanır. Oturum toplamı ${total} olarak kalır.`,
+    photoFirst: 'Önce fotoğraf ekle',
+    topicFirst: 'Önce ders seç',
+    save: 'Arşive ekle',
   },
   report: {
     title: 'Rapor',

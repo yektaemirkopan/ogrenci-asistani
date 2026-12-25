@@ -48,6 +48,12 @@ export function dayBounds(now: number): { start: number; end: number } {
   return { start: midnight(0), end: midnight(1) };
 }
 
+/** Calendar days between `timestamp` and today: 0 is today, 1 is yesterday. */
+export function daysAgo(timestamp: number, now: number): number {
+  // Rounding covers days that are an hour shorter or longer.
+  return Math.round((dayBounds(now).start - dayBounds(timestamp).start) / (24 * 60 * MINUTE));
+}
+
 export type DurationUnits = {
   second: string;
   minute: string;

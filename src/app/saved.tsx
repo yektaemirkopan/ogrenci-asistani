@@ -1,7 +1,7 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useCallback, useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 
@@ -22,11 +22,18 @@ export default function SavedScreen() {
   const [sessions, setSessions] = useState<FinishedSession[]>([]);
   const [error, setError] = useState<unknown>(null);
 
-  useEffect(() => {
-    loadGroupResults(db, groupId).then(setSessions, setError);
-  }, [db, groupId]);
+  // Again after a question is added, so its card is up to date.
+  useFocusEffect(
+    useCallback(() => {
+      loadGroupResults(db, groupId).then(setSessions, setError);
+    }, [db, groupId]),
+  );
 
   if (error !== null) throw error;
+
+  const withMistakes = sessions.flatMap((x) =>
+    x.result && x.result.wrong + x.result.blank > 0 ? [{ ...x, result: x.result }] : [],
+  );
 
   return (
     <SafeAreaView style={styles.safe}>
@@ -66,6 +73,27 @@ export default function SavedScreen() {
             </View>
           ))}
         </View>
+
+        {withMistakes.map(({ id, title, result, archivedCount }) => (
+          <View key={id} style={[styles.card, styles.archiveCard]}>
+            <View>
+              <Text style={styles.strong}>{s.saved.mistakes(title, result.wrong, result.blank)}</Text>
+              <Text style={styles.muted}>
+                {archivedCount > 0
+                  ? s.saved.archived(archivedCount, questionCount(result))
+                  : s.saved.archiveHint}
+              </Text>
+            </View>
+            {archivedCount < result.wrong + result.blank ? (
+              <Pressable
+                onPress={() => router.push({ pathname: '/add-question', params: { sessionId: id } })}
+                accessibilityRole="button"
+                style={({ pressed }) => [styles.archiveButton, pressed && styles.pressed]}>
+                <Text style={styles.archiveLabel}>{archivedCount > 0 ? s.saved.archiveMore : s.saved.archive}</Text>
+              </Pressable>
+            ) : null}
+          </View>
+        ))}
 
         <View style={styles.done}>
           <MainButton label={s.saved.done} onPress={() => router.dismissTo('/')} />
@@ -127,6 +155,27 @@ const styles = StyleSheet.create({
   },
   itemTitle: {
     flexShrink: 1,
+  },
+  archiveCard: {
+    paddingVertical: 16,
+    gap: 12,
+  },
+  archiveButton: {
+    minHeight: 52,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 16,
+    backgroundColor: colors.primary,
+  },
+  archiveLabel: {
+    ...text.bodyStrong,
+    textAlign: 'center',
+    color: colors.textOnPrimary,
+  },
+  pressed: {
+    opacity: 0.85,
   },
   done: {
     marginTop: 'auto',
