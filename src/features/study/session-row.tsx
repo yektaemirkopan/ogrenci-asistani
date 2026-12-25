@@ -1,12 +1,11 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import type { TodaySession } from '@/db/study';
 import { useStrings } from '@/i18n';
 import { formatClockRange, formatDuration } from '@/lib/time';
 import { colors } from '@/theme/colors';
 import { layout } from '@/theme/layout';
 import { text } from '@/theme/typography';
-
-import type { TodaySession } from './use-study-home';
 
 type Props = {
   session: TodaySession;
@@ -18,7 +17,12 @@ export function SessionRow({ session, onPress }: Props) {
   const s = useStrings();
   const time = formatClockRange(session.startedAt, session.endedAt);
   const duration = formatDuration(session.durationMs, s.units);
-  const amount = session.questionCount > 0 ? s.study.questionCount(session.questionCount) : s.study.topicStudy;
+  const amount =
+    session.questionCount === null
+      ? s.study.noResult
+      : session.questionCount > 0
+        ? s.study.questionCount(session.questionCount)
+        : s.study.topicStudy;
 
   return (
     <Pressable

@@ -12,11 +12,16 @@ import { text } from '@/theme/typography';
 
 export default function StudyScreen() {
   const s = useStrings();
-  const { selection, todaySessions } = useStudyHome();
-  const totals = summarizeSessions(todaySessions);
+  const home = useStudyHome();
 
   // Subject picker, session and edit screens come in week 2.
   const comingSoon = () => Alert.alert(s.common.comingSoonTitle, s.common.comingSoonBody, [{ text: s.common.ok }]);
+
+  // The database answers within a moment. Until then show nothing, not an empty day.
+  if (home === null) return <Screen>{null}</Screen>;
+
+  const { selection, todaySessions } = home;
+  const totals = summarizeSessions(todaySessions);
 
   return (
     <Screen>

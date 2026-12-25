@@ -19,6 +19,7 @@ export const tr = {
     emptyToday: 'Bugün henüz oturum yok. Başlat’a dokununca ilk kaydın burada görünür.',
     questionCount: (n: number) => `${n} soru`,
     topicStudy: 'Konu çalışması',
+    noResult: 'Sonuç girilmedi',
     edit: 'Düzelt',
     editHint: 'Sonucu ve saati düzeltmek için dokun',
   },

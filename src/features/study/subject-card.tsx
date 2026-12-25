@@ -1,11 +1,10 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import type { StudySelection } from '@/db/study';
 import { useStrings } from '@/i18n';
 import { colors } from '@/theme/colors';
 import { layout } from '@/theme/layout';
 import { text } from '@/theme/typography';
-
-import type { StudySelection } from './use-study-home';
 
 type Props = {
   selection: StudySelection | null;

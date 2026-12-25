@@ -13,15 +13,18 @@
 - Dört ana ekranın tıklanabilir taslağı hazırlandı ve İlker beğendi (22 Aralık).
 
 - Expo SDK 58 projesi kuruldu, İlker'in Expo Go'su SDK 58 (22 Aralık). Bilgisayara Node.js 26 LTS kuruldu.
-- Renk, yazı tipi ve dil dosyaları (TR + EN), üç sekmeli ana menü ve Çalış ekranı yapıldı (22 Aralık). Çalış ekranı veritabanı olmadığı için boş durumu gösterir, Değiştir ve Başlat şimdilik "Yakında" uyarısı açar.
+- Renk, yazı tipi ve dil dosyaları (TR + EN), üç sekmeli ana menü ve Çalış ekranı yapıldı (22 Aralık). Değiştir ve Başlat şimdilik "Yakında" uyarısı açar.
+- İlker uygulamayı telefonunda Expo Go ile açtı (25 Aralık).
+- GitHub deposu kuruldu, şimdilik özel: https://github.com/yektaemirkopan/ogrenci-asistani (25 Aralık).
+- Veritabanı tabloları, geçişler ve Çalış ekranının veri bağlantısı yapıldı (25 Aralık). Veritabanlı sürüm telefonda henüz denenmedi.
 
 **Yapılmadı**
-- Git deposu oluştu ama henüz commit yok. GitHub deposu ve README (şu an Expo şablonunun README'si duruyor) yok. Lisans dosyası yok.
+- README (şu an Expo şablonunun README'si duruyor) ve lisans dosyası yok.
 - Taslak gerçek bir telefonda denenmedi, öğrencilere de henüz gösterildiği bilinmiyor.
 
-**Sıradaki iş:** Veritabanı tabloları ve geçişler (`expo-sqlite`), sonra `src/features/study/use-study-home.ts` gerçek veriye bağlanır. Ayrıntı 6. bölümde.
+**Sıradaki iş:** Ders ve konu seçimi, ekleme. Seçim `src/db/study.ts` içindeki `saveLastTopicId` ile saklanır. Ayrıntı 6. bölümde.
 
-**Kod yapısı (öneri):** Sekmeler `src/app/(tabs)/` içinde, JavaScript sekmeleriyle (`Tabs`). Oturum, sonuç ve soru ekranları sekmelerin üstüne kök Stack'e eklenir, böylece sekme çubuğu gizlenir. Dil dosyaları `src/i18n/`, tema `src/theme/`, saf hesaplar ve testleri `src/lib/`.
+**Kod yapısı (öneri):** Sekmeler `src/app/(tabs)/` içinde, JavaScript sekmeleriyle (`Tabs`). Oturum, sonuç ve soru ekranları sekmelerin üstüne kök Stack'e eklenir, böylece sekme çubuğu gizlenir. Dil dosyaları `src/i18n/`, tema `src/theme/`, veritabanı geçişleri ve sorguları `src/db/`, saf hesaplar ve testleri `src/lib/`.
 
 ## 2. Ürün
 
@@ -60,9 +63,11 @@
 | Soru bilgisi ve etiketler | Var | Var |
 | Oturumlar, denemeler, istatistik | Var | Var |
 
-### Önerilen tablolar
+### Tablolar
 
-Tüm tablolarda: `id` (cihazda üretilen UUID), `created_at`, `updated_at`, `deleted_at` (boşsa silinmemiş).
+`src/db/migrations.ts` içinde kurulu. Telefona ulaşmış bir geçiş değiştirilmez, yenisi eklenir.
+
+`settings` dışındaki tüm tablolarda: `id` (cihazda üretilen UUID), `created_at`, `updated_at`, `deleted_at` (boşsa silinmemiş).
 
 | Tablo | Alanlar |
 |---|---|
@@ -72,7 +77,10 @@ Tüm tablolarda: `id` (cihazda üretilen UUID), `created_at`, `updated_at`, `del
 | `questions` | `code` (ör. MAT-000125, yalnız gösterim için), `image_uri`, `difficulty`, `note` |
 | `question_topics` | `question_id`, `topic_id` |
 | `attempts` | `question_id`, `session_id` (varsa), `attempted_at`, `result` (`correct`, `wrong`, `blank`), `duration_ms` (isteğe bağlı) |
+| `settings` | `key`, `value`, `updated_at`. Yalnız cihazda kalır, eşitlenmez. Son seçilen konu burada durur |
 
+- `correct`, `wrong`, `blank` sonuç girilene kadar boştur. Konu çalışmasında 0 yazılır. (Karar, 25 Aralık)
+- `difficulty`: `easy`, `medium`, `hard`.
 - `group_id`: tek oturuşta ders değiştirilince oluşan kayıtları birbirine bağlar.
 - Başlat'a basıldığı anda kayıt veritabanına yazılır. Uygulama kapanıp açılınca `ended_at` boş olan oturum bulunur ve ekran oradan sürer.
 - `code` iki cihazda çakışabilir. Kayıtları birbirine bağlamak için hep `id` kullan.
@@ -161,10 +169,11 @@ Taslaktaki "Aa" düğmesi büyük yazıyı denemek içindi. Uygulamada telefonun
 **1. hafta: kurulum ve ana menü**
 - [x] Taslak
 - [x] Expo projesi
-- [ ] Git (ilk commit), GitHub deposu, README, lisans
+- [x] Git (ilk commit), GitHub deposu
+- [ ] README, lisans
 - [x] Renk, yazı ve dil dosyaları (TR + EN)
-- [x] Üç sekmeli ana menü ve Çalış ekranı (veri bağlantısı veritabanı adımında)
-- [ ] Veritabanı tabloları ve geçişler
+- [x] Üç sekmeli ana menü ve Çalış ekranı
+- [x] Veritabanı tabloları ve geçişler
 
 **2. hafta: oturum ve sonuç**
 - [ ] Ders ve konu seçimi, ekleme

@@ -22,4 +22,11 @@ describe('summarizeSessions', () => {
     ];
     expect(summarizeSessions(sessions)).toEqual({ durationMs: 85 * 60_000, questionCount: 44 });
   });
+
+  it('counts the time of a session without a result', () => {
+    expect(summarizeSessions([{ durationMs: 60_000, questionCount: null }])).toEqual({
+      durationMs: 60_000,
+      questionCount: 0,
+    });
+  });
 });

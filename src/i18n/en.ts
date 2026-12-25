@@ -22,6 +22,7 @@ export const en: Strings = {
     emptyToday: 'No sessions yet today. Tap Start and your first record will show up here.',
     questionCount: (n) => plural(n, 'question', 'questions'),
     topicStudy: 'Topic study',
+    noResult: 'No result yet',
     edit: 'Edit',
     editHint: 'Tap to fix the result and time',
   },

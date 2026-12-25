@@ -15,12 +15,18 @@ export type SessionTotals = {
   questionCount: number;
 };
 
+/** A session before its result is entered has no question count yet. */
+export type SessionAmounts = {
+  durationMs: number;
+  questionCount: number | null;
+};
+
 /** Totals for a list of sessions, for example today's. */
-export function summarizeSessions(sessions: readonly SessionTotals[]): SessionTotals {
+export function summarizeSessions(sessions: readonly SessionAmounts[]): SessionTotals {
   return sessions.reduce(
-    (sum, s) => ({
+    (sum: SessionTotals, s) => ({
       durationMs: sum.durationMs + s.durationMs,
-      questionCount: sum.questionCount + s.questionCount,
+      questionCount: sum.questionCount + (s.questionCount ?? 0),
     }),
     { durationMs: 0, questionCount: 0 },
   );

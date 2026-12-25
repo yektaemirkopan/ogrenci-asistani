@@ -41,6 +41,13 @@ export function workDurationMs(session: TimeSpan, breaks: readonly TimeSpan[], n
   return end - start - breakTotal;
 }
 
+/** The local day around `now`: from its midnight up to, not including, the next one. */
+export function dayBounds(now: number): { start: number; end: number } {
+  const d = new Date(now);
+  const midnight = (addDays: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + addDays).getTime();
+  return { start: midnight(0), end: midnight(1) };
+}
+
 export type DurationUnits = {
   second: string;
   minute: string;

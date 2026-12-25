@@ -1,4 +1,4 @@
-import { formatClockRange, formatDuration, workDurationMs } from './time';
+import { dayBounds, formatClockRange, formatDuration, workDurationMs } from './time';
 
 const MIN = 60_000;
 const HOUR = 60 * MIN;
@@ -87,5 +87,15 @@ describe('formatClockRange', () => {
     const start = new Date(2026, 11, 22, 7, 5).getTime();
     const end = new Date(2026, 11, 22, 18, 25).getTime();
     expect(formatClockRange(start, end)).toBe('07:05–18:25');
+  });
+});
+
+describe('dayBounds', () => {
+  it('runs from local midnight to the next one', () => {
+    const noon = new Date(2026, 11, 31, 12).getTime();
+    expect(dayBounds(noon)).toEqual({
+      start: new Date(2026, 11, 31).getTime(),
+      end: new Date(2027, 0, 1).getTime(),
+    });
   });
 });
