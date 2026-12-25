@@ -21,6 +21,12 @@ export function deletePhoto(path: string): void {
   if (file.exists) file.delete();
 }
 
+/** For cleaning deleted questions, see db/trash.ts. */
+export const photoFiles = {
+  exists: (path: string) => new File(Paths.document, path).exists,
+  delete: deletePhoto,
+};
+
 export function photoUri(path: string): string {
   return new File(Paths.document, path).uri;
 }

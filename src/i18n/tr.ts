@@ -126,10 +126,21 @@ export const tr = {
     undo: 'Geri al',
     delete: 'Soruyu sil',
     deleteTitle: 'Soru silinsin mi?',
-    deleteBody: 'Soru ve denemeleri arşivden çıkar, fotoğrafı uygulamadan silinir. Oturum toplamların değişmez. Bu işlem geri alınamaz.',
+    deleteBody: (days: number) =>
+      `Soru Son silinenler’e taşınır. ${days} gün içinde geri getirebilirsin. Oturum toplamların değişmez.`,
     enlarge: 'Soru fotoğrafını büyüt',
     photo: 'Soru fotoğrafı',
     photoMissing: 'Fotoğraf bu telefonda yok',
+  },
+  deleted: {
+    title: 'Son silinenler',
+    note: (days: number) => `Sorular ${days} gün burada bekler, sonra fotoğraflarıyla birlikte kalıcı olarak silinir.`,
+    empty: 'Burada soru yok.',
+    daysLeft: (n: number) => `${n} gün kaldı`,
+    restore: 'Geri getir',
+    purge: 'Kalıcı olarak sil',
+    purgeTitle: 'Kalıcı olarak silinsin mi?',
+    purgeBody: 'Fotoğraf uygulamadan silinir ve soru bir daha geri getirilemez.',
   },
   addQuestion: {
     title: 'Arşive soru ekle',

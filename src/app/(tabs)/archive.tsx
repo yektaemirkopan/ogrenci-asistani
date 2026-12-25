@@ -10,6 +10,7 @@ import { Icon } from '@/components/icon';
 import { PageHeader } from '@/components/page-header';
 import { Segmented } from '@/components/segmented';
 import { loadQuestions, type ArchivedQuestion } from '@/db/questions';
+import { loadDeletedQuestions } from '@/db/trash';
 import { QuestionRow } from '@/features/archive/question-row';
 import { useStrings } from '@/i18n';
 import { filterArchive, type ArchiveState } from '@/lib/archive';
@@ -21,7 +22,7 @@ import { text } from '@/theme/typography';
 export default function ArchiveScreen() {
   const s = useStrings();
   const db = useSQLiteContext();
-  const [data, setData] = useState<{ questions: ArchivedQuestion[]; now: number } | null>(null);
+  const [data, setData] = useState<{ questions: ArchivedQuestion[]; deleted: number; now: number } | null>(null);
   const [query, setQuery] = useState('');
   const [state, setState] = useState<ArchiveState>('pending');
   const [subject, setSubject] = useState<string | null>(null);
@@ -30,9 +31,9 @@ export default function ArchiveScreen() {
   useFocusEffect(
     useCallback(() => {
       let active = true;
-      loadQuestions(db).then(
-        (questions) => {
-          if (active) setData({ questions, now: Date.now() });
+      Promise.all([loadQuestions(db), loadDeletedQuestions(db)]).then(
+        ([questions, deleted]) => {
+          if (active) setData({ questions, deleted: deleted.length, now: Date.now() });
         },
         (reason: unknown) => {
           if (active) setError(reason);
@@ -118,6 +119,17 @@ export default function ArchiveScreen() {
             ) : null}
           </View>
         }
+        ListFooterComponent={
+          data && data.deleted > 0 ? (
+            <Pressable
+              onPress={() => router.push('/deleted')}
+              accessibilityRole="button"
+              style={({ pressed }) => [styles.deleted, pressed && styles.pressed]}>
+              <Text style={styles.deletedLabel}>{`${s.deleted.title} (${data.deleted})`}</Text>
+              <Icon name="right" color={colors.textSecondarySmall} size={18} />
+            </Pressable>
+          ) : undefined
+        }
         ListEmptyComponent={data ? <Text style={styles.empty}>{questions.length === 0 ? s.archive.empty : s.archive.noMatch}</Text> : undefined}
       />
     </SafeAreaView>
@@ -162,6 +174,17 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     borderRadius: 12,
     backgroundColor: colors.brand,
+  },
+  deleted: {
+    minHeight: 48,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+  },
+  deletedLabel: {
+    ...text.bodyStrong,
+    color: colors.textSecondary,
   },
   addLabel: {
     ...text.bodyStrong,

@@ -62,18 +62,28 @@ export type ArchivedQuestion = Pick<TopicPath, 'subjectName' | 'topicName'> & {
 
 /** Every archived question, the most recently attempted first. */
 export async function loadQuestions(db: Db): Promise<ArchivedQuestion[]> {
+  const list = await listQuestions(db, 'deleted_at IS NULL');
+  return list.map(({ deletedAt: _, ...q }) => q).sort((a, b) => b.lastAttemptAt - a.lastAttemptAt);
+}
+
+/** Questions with their names and attempts. `where` is fixed SQL, never something the user typed. */
+export async function listQuestions(
+  db: Db,
+  where: 'deleted_at IS NULL' | 'deleted_at IS NOT NULL AND image_uri IS NOT NULL',
+): Promise<(ArchivedQuestion & { deletedAt: number | null })[]> {
   const topics = await loadTopicNodes(db);
   const questions = await db.getAllAsync<{
     id: string;
     code: string;
     imagePath: string | null;
     createdAt: number;
+    deletedAt: number | null;
     topicId: string | null;
   }>(
-    `SELECT id, code, image_uri AS imagePath, created_at AS createdAt,
+    `SELECT id, code, image_uri AS imagePath, created_at AS createdAt, deleted_at AS deletedAt,
        (SELECT topic_id FROM question_topics t
         WHERE t.question_id = questions.id AND t.deleted_at IS NULL ORDER BY t.rowid LIMIT 1) AS topicId
-     FROM questions WHERE deleted_at IS NULL`,
+     FROM questions WHERE ${where}`,
     [],
   );
   const attempts = await db.getAllAsync<{ questionId: string; result: AttemptResult; at: number }>(
@@ -90,21 +100,20 @@ export async function loadQuestions(db: Db): Promise<ArchivedQuestion[]> {
     byQuestion.set(a.questionId, entry);
   }
 
-  return questions
-    .map((q) => {
-      const path = q.topicId ? topicPath(topics, q.topicId) : null;
-      const tries = byQuestion.get(q.id);
-      return {
-        id: q.id,
-        code: q.code,
-        imagePath: q.imagePath,
-        subjectName: path?.subjectName ?? '',
-        topicName: path?.topicName ?? null,
-        attempts: tries?.results ?? [],
-        lastAttemptAt: tries?.lastAt ?? q.createdAt,
-      };
-    })
-    .sort((a, b) => b.lastAttemptAt - a.lastAttemptAt);
+  return questions.map((q) => {
+    const path = q.topicId ? topicPath(topics, q.topicId) : null;
+    const tries = byQuestion.get(q.id);
+    return {
+      id: q.id,
+      code: q.code,
+      imagePath: q.imagePath,
+      subjectName: path?.subjectName ?? '',
+      topicName: path?.topicName ?? null,
+      attempts: tries?.results ?? [],
+      lastAttemptAt: tries?.lastAt ?? q.createdAt,
+      deletedAt: q.deletedAt,
+    };
+  });
 }
 
 export type Attempt = { id: string; result: AttemptResult; at: number };
@@ -162,7 +171,7 @@ export async function undoAttempt(db: Db, a: { id: string; now: number }): Promi
   await db.runAsync('UPDATE attempts SET deleted_at = ?, updated_at = ? WHERE id = ?', [a.now, a.now, a.id]);
 }
 
-/** Marks the question as deleted. Its attempts are no longer counted, session totals stay. */
+/** Marks the question as deleted, see trash.ts for restoring it. Its attempts are no longer counted, session totals stay. */
 export async function deleteQuestion(db: Db, q: { id: string; now: number }): Promise<void> {
   await db.runAsync('UPDATE questions SET deleted_at = ?, updated_at = ? WHERE id = ?', [q.now, q.now, q.id]);
 }

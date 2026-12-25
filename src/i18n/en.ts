@@ -127,11 +127,21 @@ export const en: Strings = {
     undo: 'Undo',
     delete: 'Delete question',
     deleteTitle: 'Delete this question?',
-    deleteBody:
-      'The question and its attempts leave the archive, and its photo is deleted from the app. Session totals stay the same. This cannot be undone.',
+    deleteBody: (days) =>
+      `The question moves to Recently deleted. You can restore it within ${days} days. Session totals stay the same.`,
     enlarge: 'Enlarge question photo',
     photo: 'Question photo',
     photoMissing: 'The photo is not on this phone',
+  },
+  deleted: {
+    title: 'Recently deleted',
+    note: (days) => `Questions wait here for ${days} days, then they and their photos are deleted for good.`,
+    empty: 'No questions here.',
+    daysLeft: (n) => `${plural(n, 'day', 'days')} left`,
+    restore: 'Restore',
+    purge: 'Delete for good',
+    purgeTitle: 'Delete for good?',
+    purgeBody: 'The photo is deleted from the app and the question can no longer be restored.',
   },
   addQuestion: {
     title: 'Add a question',

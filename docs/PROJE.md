@@ -21,7 +21,7 @@
 - Oturum ekranı yapıldı: süre, duraklatma, mola, ders değiştirme, uygulama kapanınca kurtarma (25 Aralık). İlker telefonunda sorunsuz denedi.
 - Sonuç girişi, saat düzeltme ve kaydedildi ekranı yapıldı (25 Aralık).
 - Arşive soru ekleme (kamera ve galeri) ve Yanlışlarım listesi yapıldı (25 Aralık).
-- Yanlışlarım tamamlandı: arama, filtre, soru ayrıntısı, tekrar deneme, geri alma. Sonuç ekranına oturum silme eklendi (25 Aralık). Soru silme eklendi (25 Aralık).
+- Yanlışlarım tamamlandı: arama, filtre, soru ayrıntısı, tekrar deneme, geri alma. Sonuç ekranına oturum silme eklendi (25 Aralık). Soru silme ve Son silinenler eklendi (25 Aralık).
 - Rapor yapıldı: aralıklar, süre grafiği, sonuçlar, dersler, arşiv özeti, oturum listesi (25 Aralık). İlker telefonunda sorunsuz denedi.
 - README (TR + EN) ve MIT lisansı eklendi (25 Aralık).
 - Üç sekme İlker'in yeni tasarımına göre yenilendi (25 Aralık). Telefonda henüz denenmedi. Oturum ekranı eski koyu görünümünde.
@@ -133,7 +133,7 @@ Altta üç sekme: **Çalışma**, **Hatalar**, **Rapor**. Oturum, sonuç girişi
 - Bitir'e basılınca oturum hemen kapanmış olarak yazılır. Uygulama sonuç girilmeden kapanırsa kayıt "Sonuç girilmedi" olarak kalır ve listeden girilir.
 - İlk derste "Oturuma dön" ile geri dönülebilir. Oturum duraklatılmış açılır, sonuç ekranında geçen süre sayılmaz.
 - Gelecekteki bir bitiş saati kabul edilmez.
-- Soru ekranındaki "Soruyu sil" onay sorar. Kayıt "silindi" diye işaretlenir, denemeleri sayılmaz, fotoğraf dosyası uygulamadan silinir. Oturum toplamları değişmez. (Karar, 25 Aralık)
+- Soru ekranındaki "Soruyu sil" onay sorar. Kayıt "silindi" diye işaretlenir, denemeleri sayılmaz, oturum toplamları değişmez. Soru 30 gün "Son silinenler"de bekler ve fotoğrafıyla geri getirilebilir. Süre dolunca ya da "Kalıcı olarak sil" denince fotoğraf dosyası silinir, `image_uri` boşaltılır, işaretli kayıt kalır. (Karar, 25 Aralık)
 - "Oturumu sil" onay sorar. Kayıt "silindi" diye işaretlenir, oturumdan arşive eklenen sorular kalır. (Karar, 25 Aralık)
 
 ### Kaydedildi (`06-kaydedildi.png`)

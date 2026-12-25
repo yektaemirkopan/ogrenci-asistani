@@ -16,9 +16,10 @@ import {
 } from '@/db/questions';
 import { dateLabel } from '@/features/archive/date-label';
 import { FullPhoto } from '@/features/archive/full-photo';
-import { deletePhoto, photoUri } from '@/features/archive/question-images';
+import { photoUri } from '@/features/archive/question-images';
 import { RESULT_COLORS, ResultIcon, ResultMark } from '@/features/archive/result-mark';
 import { useStrings } from '@/i18n';
+import { TRASH_DAYS } from '@/lib/trash';
 import { colors } from '@/theme/colors';
 import { layout } from '@/theme/layout';
 import { text } from '@/theme/typography';
@@ -76,18 +77,10 @@ export default function QuestionScreen() {
       setAddedId(null);
     });
 
-  const remove = () =>
-    write(async () => {
-      await deleteQuestion(db, { id, now: Date.now() });
-      try {
-        if (question.imagePath) deletePhoto(question.imagePath);
-      } catch {
-        // The question is already gone; a leftover file harms nothing.
-      }
-    });
+  const remove = () => write(() => deleteQuestion(db, { id, now: Date.now() }));
 
   const confirmDelete = () =>
-    Alert.alert(s.archive.deleteTitle, s.archive.deleteBody, [
+    Alert.alert(s.archive.deleteTitle, s.archive.deleteBody(TRASH_DAYS), [
       { text: s.result.cancel, style: 'cancel' },
       { text: s.result.deleteConfirm, style: 'destructive', onPress: remove },
     ]);
