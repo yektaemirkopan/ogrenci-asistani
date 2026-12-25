@@ -22,13 +22,14 @@
 - Sonuç girişi, saat düzeltme ve kaydedildi ekranı yapıldı (25 Aralık).
 - Arşive soru ekleme (kamera ve galeri) ve Yanlışlarım listesi yapıldı (25 Aralık).
 - Yanlışlarım tamamlandı: arama, filtre, soru ayrıntısı, tekrar deneme, geri alma. Sonuç ekranına oturum silme eklendi (25 Aralık). Arşivden soru silme yok.
-- Rapor yapıldı: aralıklar, süre grafiği, sonuçlar, dersler, arşiv özeti, oturum listesi (25 Aralık). Telefonda henüz denenmedi.
+- Rapor yapıldı: aralıklar, süre grafiği, sonuçlar, dersler, arşiv özeti, oturum listesi (25 Aralık). İlker telefonunda sorunsuz denedi.
+- README (TR + EN) ve MIT lisansı eklendi (25 Aralık).
 
 **Yapılmadı**
-- README (şu an Expo şablonunun README'si duruyor) ve lisans dosyası yok.
+- Uygulama simgesi hâlâ Expo şablonunun simgesi.
 - Taslak gerçek bir telefonda denenmedi, öğrencilere de henüz gösterildiği bilinmiyor.
 
-**Sıradaki iş:** Büyük yazı, ekran okuyucu ve eski Android telefon denemesi, README ve lisans. Ayrıntı 6. bölümde.
+**Sıradaki iş:** Büyük yazı, ekran okuyucu ve eski Android telefon denemesi. Sonra e-posta kaydı ve bulut senkronu için hizmet seçimi (8. bölüm). Ayrıntı 6. bölümde.
 
 **Kod yapısı (öneri):** Sekmeler `src/app/(tabs)/` içinde, JavaScript sekmeleriyle (`Tabs`). Oturum, sonuç ve soru ekranları sekmelerin üstüne kök Stack'e eklenir, böylece sekme çubuğu gizlenir. Dil dosyaları `src/i18n/`, tema `src/theme/`, veritabanı geçişleri ve sorguları `src/db/`, saf hesaplar ve testleri `src/lib/`.
 
@@ -38,7 +39,7 @@
 - Android ve iOS. Türkçe ve İngilizce. Düşük donanımlı Android telefonlarda da akıcı olmalı.
 - Müfredattan bağımsız: dersleri ve konuları öğrenci tanımlar. Zorunlu dönem yapısı yok, filtreleme tarihle yapılır.
 - Öğrenci yalnız kendi geçmişiyle karşılaştırılır.
-- Açık kaynak. MIT lisansı önerildi. README TR ve EN olacak, yapay zekâ araçlarının katkısı açıkça belirtilecek.
+- Açık kaynak. MIT lisansı (Karar, 25 Aralık), telif sahibi olarak GitHub kullanıcı adı yazılı. README TR ve EN, yapay zekâ araçlarının katkısını açıkça belirtir.
 
 ### Sürümler
 
@@ -182,7 +183,7 @@ Taslaktaki "Aa" düğmesi büyük yazıyı denemek içindi. Uygulamada telefonun
 - [x] Taslak
 - [x] Expo projesi
 - [x] Git (ilk commit), GitHub deposu
-- [ ] README, lisans
+- [x] README, lisans
 - [x] Renk, yazı ve dil dosyaları (TR + EN)
 - [x] Üç sekmeli ana menü ve Çalış ekranı
 - [x] Veritabanı tabloları ve geçişler
