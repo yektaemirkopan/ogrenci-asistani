@@ -1,0 +1,73 @@
+/**
+ * Time calculations. Durations always come from timestamps, never from a
+ * running counter, so closing the app cannot lose time.
+ * All timestamps are milliseconds since 1970 (Date.now()).
+ */
+
+const SECOND = 1000;
+const MINUTE = 60 * SECOND;
+
+/** A stretch of time. `endedAt` is null while it is still going on. */
+export type TimeSpan = {
+  startedAt: number;
+  endedAt: number | null;
+};
+
+/**
+ * Study time of a session: end − start − pauses and rests.
+ * Parts of breaks outside the session and overlaps between breaks are
+ * counted once at most.
+ */
+export function workDurationMs(session: TimeSpan, breaks: readonly TimeSpan[], now: number): number {
+  const start = session.startedAt;
+  const end = session.endedAt ?? now;
+  if (end <= start) return 0;
+
+  const clipped = breaks
+    .map((b) => ({ from: Math.max(b.startedAt, start), to: Math.min(b.endedAt ?? now, end) }))
+    .filter((b) => b.to > b.from)
+    .sort((a, b) => a.from - b.from);
+
+  let breakTotal = 0;
+  let coveredUntil = start;
+  for (const b of clipped) {
+    const from = Math.max(b.from, coveredUntil);
+    if (b.to > from) {
+      breakTotal += b.to - from;
+      coveredUntil = b.to;
+    }
+  }
+
+  return end - start - breakTotal;
+}
+
+export type DurationUnits = {
+  second: string;
+  minute: string;
+  hour: string;
+};
+
+/** "42 sn", "50 dk", "1 sa 25 dk". Minutes are rounded to the nearest one. */
+export function formatDuration(ms: number, units: DurationUnits): string {
+  const safe = Math.max(0, ms);
+  if (safe < MINUTE) return `${Math.floor(safe / SECOND)} ${units.second}`;
+
+  const totalMinutes = Math.round(safe / MINUTE);
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
+  if (hours === 0) return `${minutes} ${units.minute}`;
+  return minutes === 0 ? `${hours} ${units.hour}` : `${hours} ${units.hour} ${minutes} ${units.minute}`;
+}
+
+const twoDigits = (n: number) => String(n).padStart(2, '0');
+
+/** Local wall-clock time, "07:05". */
+export function formatClock(timestamp: number): string {
+  const d = new Date(timestamp);
+  return `${twoDigits(d.getHours())}:${twoDigits(d.getMinutes())}`;
+}
+
+/** "17:29–18:25" */
+export function formatClockRange(start: number, end: number): string {
+  return `${formatClock(start)}–${formatClock(end)}`;
+}

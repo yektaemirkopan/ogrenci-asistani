@@ -1,0 +1,209 @@
+# Öğrenci Asistanı: proje raporu
+
+22 Aralık 2026. Bu dosya, claude.ai'daki planlama sohbetinden VS Code'daki Claude Code'a devirdir.
+
+**İşaretler:** "Karar" İlker'le kesinleşti. "Öneri" Claude'un varsayımıdır, İlker ayrıca onaylamadı; değişebileceği için kodda tek yerde tut.
+
+## 1. Şu anki durum
+
+**Yapıldı**
+- Ürün kapsamı ve veri kuralları kararlaştırıldı (30 Kasım 2026).
+- İlker uzmanlarla görüştü. Önce arayüzün, sonra diğer özelliklerin yapılması önerildi.
+- React Native + Expo seçildi (22 Aralık).
+- Dört ana ekranın tıklanabilir taslağı hazırlandı ve İlker beğendi (22 Aralık).
+
+- Expo SDK 58 projesi kuruldu, İlker'in Expo Go'su SDK 58 (22 Aralık). Bilgisayara Node.js 26 LTS kuruldu.
+- Renk, yazı tipi ve dil dosyaları (TR + EN), üç sekmeli ana menü ve Çalış ekranı yapıldı (22 Aralık). Çalış ekranı veritabanı olmadığı için boş durumu gösterir, Değiştir ve Başlat şimdilik "Yakında" uyarısı açar.
+
+**Yapılmadı**
+- Git deposu oluştu ama henüz commit yok. GitHub deposu ve README (şu an Expo şablonunun README'si duruyor) yok. Lisans dosyası yok.
+- Taslak gerçek bir telefonda denenmedi, öğrencilere de henüz gösterildiği bilinmiyor.
+
+**Sıradaki iş:** Veritabanı tabloları ve geçişler (`expo-sqlite`), sonra `src/features/study/use-study-home.ts` gerçek veriye bağlanır. Ayrıntı 6. bölümde.
+
+**Kod yapısı (öneri):** Sekmeler `src/app/(tabs)/` içinde, JavaScript sekmeleriyle (`Tabs`). Oturum, sonuç ve soru ekranları sekmelerin üstüne kök Stack'e eklenir, böylece sekme çubuğu gizlenir. Dil dosyaları `src/i18n/`, tema `src/theme/`, saf hesaplar ve testleri `src/lib/`.
+
+## 2. Ürün
+
+- Hedef kullanıcı: lise (hazırlık dahil) ve üstü, 13+. YKS, AP ve üniversite öğrencileri. İlk kullanıcı İlker'in kendisi, kendi AP dersleriyle.
+- Android ve iOS. Türkçe ve İngilizce. Düşük donanımlı Android telefonlarda da akıcı olmalı.
+- Müfredattan bağımsız: dersleri ve konuları öğrenci tanımlar. Zorunlu dönem yapısı yok, filtreleme tarihle yapılır.
+- Öğrenci yalnız kendi geçmişiyle karşılaştırılır.
+- Açık kaynak. MIT lisansı önerildi. README TR ve EN olacak, yapay zekâ araçlarının katkısı açıkça belirtilecek.
+
+### Sürümler
+
+| Sürüm | İçerik |
+|---|---|
+| **0.1** | E-posta kaydı ve kullanıcı ID, ders/konu, kronometre, toplu doğru/yanlış/boş kaydı, elle soru arşivi, raporlar, basit bulut senkronu, TR + EN |
+| 0.2 | Yapay zekâ (yalnız metin) ve kota, sohbet, sesli komut, OCR, soru kesme, belge arşivi, yedekleme |
+| 0.3 | Takvim, görevler, gelişmiş raporlar, rehberlik, pilot geri bildirimleri |
+| 1.0 | Mağaza yayını |
+
+**Sonraya bırakıldı, 0.1'e ekleme:** kilit ekranından yönetim, uzun oturum hatırlatması, aralıklı tekrar sistemi, dönem ekranı, tek işlemle dışa aktarma, cihazlar arası görsel aktarımı, masaüstü sürüm.
+
+**Vazgeçildi:** Kullanıcı kimliğini blockchain ile doğrulama fikri (22 Aralık).
+
+## 3. Veri
+
+### Kararlar
+
+- Veritabanı ana kaynaktır. Markdown yalnız dışa aktarma biçimidir.
+- Çakışmada en son değişiklik geçerlidir.
+- Konu adı tek yerde değişir, eski kayıtlar kendiliğinden güncellenir. Aynı anlama gelen konular birleştirilebilir.
+- Bir soru birden fazla konu taşıyabilir.
+- Görsel cihazda yoksa soru kaydı silinmez ve hata verilmez.
+
+| Veri | Cihaz | Bulut |
+|---|---|---|
+| Orijinal belge, soru görseli | Var | **Yok** |
+| Soru bilgisi ve etiketler | Var | Var |
+| Oturumlar, denemeler, istatistik | Var | Var |
+
+### Önerilen tablolar
+
+Tüm tablolarda: `id` (cihazda üretilen UUID), `created_at`, `updated_at`, `deleted_at` (boşsa silinmemiş).
+
+| Tablo | Alanlar |
+|---|---|
+| `topics` | `name`, `parent_id` (boşsa ders, doluysa konu veya alt konu) |
+| `sessions` | `topic_id`, `group_id`, `started_at`, `ended_at` (boşsa sürüyor), `correct`, `wrong`, `blank` |
+| `session_breaks` | `session_id`, `kind` (`pause` veya `rest`), `started_at`, `ended_at` |
+| `questions` | `code` (ör. MAT-000125, yalnız gösterim için), `image_uri`, `difficulty`, `note` |
+| `question_topics` | `question_id`, `topic_id` |
+| `attempts` | `question_id`, `session_id` (varsa), `attempted_at`, `result` (`correct`, `wrong`, `blank`), `duration_ms` (isteğe bağlı) |
+
+- `group_id`: tek oturuşta ders değiştirilince oluşan kayıtları birbirine bağlar.
+- Başlat'a basıldığı anda kayıt veritabanına yazılır. Uygulama kapanıp açılınca `ended_at` boş olan oturum bulunur ve ekran oradan sürer.
+- `code` iki cihazda çakışabilir. Kayıtları birbirine bağlamak için hep `id` kullan.
+
+### Hesaplar
+
+- Süre = bitiş − başlangıç − duraklama ve molalar. (Karar)
+- Boş = soru sayısı − doğru − yanlış. Öğrenci boşu elle girmez. (Öneri)
+- Başarı = doğru ÷ (doğru + yanlış). Boşlar ayrı gösterilir, payda sıfırsa oran gösterilmez. (Öneri, tek fonksiyonda tut)
+- Örnek: 100 soruluk oturum, 80 doğru, 20 yanlış. 20 yanlış arşive eklenirse toplam 100 kalır, 120 olmaz.
+- Raporda çözülen soru sayısı oturumlardan gelir. Arşiv ayrı gösterilir: farklı soru sayısı ve deneme sayısı.
+
+## 4. Ekranlar
+
+`docs/taslak/` içindeki görüntülere bak. Davranışın ayrıntısı `taslak-kaynak.dc.html` dosyasında. Bu dosya claude.ai'ın tasarım aracı için yazıldı: tarayıcıda tek başına açılmaz ve React Native'e kopyalanmaz. Ölçü, metin ve mantık için kaynak olarak oku. İçindeki kayıtlar uydurma örnek veridir, uygulamaya taşıma.
+
+Canlı taslak: https://claude.ai/artifact/RdKh5c59SZ89MF3t8MPhC3 (yalnız İlker'in hesabıyla açılır)
+
+### Ana menü
+
+Altta üç sekme: **Çalış**, **Yanlışlarım**, **Rapor**. Oturum, sonuç girişi, kaydedildi, soru ayrıntısı ve soru ekleme ekranlarında sekmeler gizlenir.
+
+### Çalış (`01-calis.png`)
+
+- Üstte son seçilen ders ve konu, "Değiştir" ve büyük "Başlat" düğmesi.
+- Altta bugünün toplam süresi, soru sayısı ve oturumları. Oturuma dokununca sonuç ve saat düzeltilir.
+- "Değiştir" alttan açılan bir seçim açar (`04-ders-secimi.png`): dersler, konular ve yeni konu ekleme. Taslakta yeni ders ekleme yok, uygulamada gerekli.
+
+### Oturum (`02-oturum.png`, `03-mola.png`)
+
+- Koyu ekran, büyük süre, Duraklat, Mola ver, Ders değiştir, Bitir.
+- Duraklat ve mola çalışma süresini durdurur. Mola süresi ayrıca gösterilir. (Öneri)
+- Ders değiştirince o anki ders kapanır, yeni ders için kayıt başlar. Bitince her ders için ayrı sonuç girilir. (Öneri)
+
+### Sonuç girişi (`05-sonuc.png`)
+
+- Soru sayısı, doğru ve yanlış: hem eksi/artı düğmesi hem klavye. Boş kendiliğinden hesaplanır.
+- Doğru + yanlış, soru sayısını geçerse açık bir uyarı çıkar ve kaydetme kapanır.
+- Hiç soru girmeden kaydedilebilir, konu çalışması sayılır.
+- "Saati düzelt" ile başlangıç ve bitiş değişir. Bitiş başlangıçtan küçükse ertesi gün kabul edilir.
+- İlk derste "Oturuma dön" ile geri dönülebilir.
+
+### Kaydedildi (`06-kaydedildi.png`)
+
+Kayıt özeti. Yanlış veya boş varsa arşive soru ekleme önerilir. Raporu gör ya da Bitti.
+
+### Soru ekle (`07-soru-ekle.png`)
+
+Fotoğraf, ders ve konu, sonuç (yanlış veya boş), zorluk. Oturumdan gelindiyse toplamın değişmeyeceği yazılır. Fotoğraf uygulamanın kendi klasörüne kopyalanır.
+
+### Yanlışlarım (`08-yanlislarim.png`, `09-soru.png`)
+
+- Arama (konu, soru metni, numara) ve ders filtresi.
+- Bekleyen, Çözülen, Tümü. Bekleyen = son denemesi doğru olmayan soru. (Öneri)
+- Soruda denemeler tarih sırasıyla listelenir. Doğru, Yanlış veya Boş'a dokununca yeni deneme eklenir ve "Geri al" çıkar.
+
+### Rapor (`10-rapor.png`, `11-rapor-dersler.png`)
+
+- Gün, Hafta (son 7 gün), Ay (son 30 gün), Özel aralık.
+- Toplam süre ve bir önceki eşit aralıkla fark. Günlük süre grafiği, sütuna dokununca o günün süresi.
+- Doğru, yanlış, boş dağılımı ve başarı oranı. Derse dokununca konuları açılır. Altta arşiv özeti.
+
+## 5. Görünüm
+
+| Kullanım | Renk |
+|---|---|
+| Zemin | `#E9F0EC` |
+| Kart | `#FBFDFB` |
+| Koyu zemin, ana düğme, ana yazı | `#12302B` |
+| Oturum ekranı ikinci düğme | `#1F473F` |
+| İkincil yazı | `#3F524D`, küçük yazıda `#4A5D57` |
+| Seçilmemiş düğme | `#D3E1DA` |
+| Başlat ve etkin oturum | `#E8A33D`, üstünde yazı `#1E1A10` |
+| Doğru | `#12806A` |
+| Yanlış | grafikte `#D9622B`, beyaz yazılı düğmede `#C2501C` |
+| Boş | grafikte `#7F928B`, beyaz yazılı düğmede `#5F726B` |
+
+Başlık ve sayılar Space Grotesk, metin Inter. Kart köşesi 16-24, ana düğme yüksekliği 60. Sürenin rakamları eşit genişlikte olmalı, yoksa sayarken titrer.
+
+Taslaktaki "Aa" düğmesi büyük yazıyı denemek içindi. Uygulamada telefonun kendi yazı boyutu ayarına uymak yeterli.
+
+## 6. Yol haritası
+
+İlker'in hedefi: 3-4 haftada yapay zekâ dışındaki arayüz, telefondaki veritabanıyla gerçekten çalışsın.
+
+**1. hafta: kurulum ve ana menü**
+- [x] Taslak
+- [x] Expo projesi
+- [ ] Git (ilk commit), GitHub deposu, README, lisans
+- [x] Renk, yazı ve dil dosyaları (TR + EN)
+- [x] Üç sekmeli ana menü ve Çalış ekranı (veri bağlantısı veritabanı adımında)
+- [ ] Veritabanı tabloları ve geçişler
+
+**2. hafta: oturum ve sonuç**
+- [ ] Ders ve konu seçimi, ekleme
+- [ ] Oturum ekranı, uygulama kapanınca kurtarma
+- [ ] Sonuç girişi, geçmiş oturumu düzeltme
+
+**3. hafta: arşiv**
+- [ ] Fotoğraf çekme ve saklama, soru ekleme
+- [ ] Yanlışlarım, arama, filtre, tekrar deneme
+
+**4. hafta: rapor**
+- [ ] Raporlar ve grafik
+- [ ] Büyük yazı, ekran okuyucu ve eski Android telefon denemesi
+
+**Sonra:** e-posta kaydı, bulut senkronu, 0.1 kabul testi. Genel hedef mart ortası, mayıstaki AP sınavlarından önce. Bu bir taahhüt değil.
+
+### 0.1 ne zaman biter?
+
+1. İnternetsiz çalışma kaydı oluşturulabiliyor.
+2. Telefon ekranı kapanınca süre kaybolmuyor.
+3. Doğru ve yanlış istatistikleri hatasız.
+4. Geçmiş kayıtlar düzenlenebiliyor.
+5. Güncellemede veri kaybolmuyor.
+6. Türkçe ve İngilizce arayüz çalışıyor.
+7. Hiçbir işlem yapay zekâ gerektirmiyor.
+8. Gerçek bir öğrenciyle kullanım testi yapıldı.
+
+## 7. Kurulum notları
+
+22 Aralık 2026'da kontrol edildi:
+- npm'deki güncel Expo SDK 58 (React Native 0.88). Node.js 22.13+, 24.3+ ya da 26+ gerekiyor. 23 ve 25 desteklenmiyor.
+- **Expo Go yalnız tek bir SDK sürümünü açar.** Projeyi kurmadan önce İlker'den telefonundaki Expo Go'nun desteklediği SDK sürümünü iste ve projeyi onunla kur. Uyuşmazsa: https://docs.expo.dev/troubleshooting/expo-go-version-mismatch/
+- iPhone'da Expo Go için ücretsiz Expo hesabı gerekiyor. Bilgisayarda ve telefonda aynı hesapla giriş yapılmalı.
+- `create-expo-app` dolu klasöre kurmaz. Projeyi geçici bir alt klasöre kur, sonra içindekileri (gizli dosyalar dahil) köke taşı. `CLAUDE.md` ve `docs/` dosyalarının üzerine yazma. SDK 58 şablonu denendi: `AGENTS.md`, `.claude` ve `.git` da oluşturuyor. Bunları koru, `CLAUDE.md` sonuna `@AGENTS.md` satırını ekle.
+
+## 8. Açık konular
+
+- Başarı oranı formülü ve 4. bölümdeki öneriler İlker'in son onayını bekliyor. Taslağı 3-5 öğrenciye gösterip "20 soru çözdün, 3 yanlışın var, kaydet" denecek ve takıldıkları yer not edilecek.
+- Bulut, e-posta doğrulama ve senkron için hangi hizmetin kullanılacağı seçilmedi.
+- KVKK: aydınlatma metni, silme hakkı, saklama süresi, sunucunun ülkesi, 18 yaş altı için ebeveyn izni. E-posta kaydı yayına çıkmadan çözülmeli.
+- Soru kesme ve OCR ayrıntıları (0.2).
+- Rakip araştırması doğrulanmadı, "tek" veya "ilk" gibi iddialar kullanma.

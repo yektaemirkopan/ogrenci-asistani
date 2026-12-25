@@ -1,0 +1,781 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Öğrenci Asistanı taslağı</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+body{margin:0;background:#E9F0EC}
+*{scrollbar-width:thin;scrollbar-color:#A9BDB4 transparent}
+a{color:#12302B}a:hover{color:#12806A}
+button,input{font:inherit;color:inherit;letter-spacing:inherit}
+button{cursor:pointer;border:0;background:none;padding:0;text-align:inherit}
+button:disabled{cursor:not-allowed}
+input{min-width:0;box-sizing:border-box}
+button:focus-visible,input:focus-visible{outline:3px solid #2F7DD1;outline-offset:2px}
+::placeholder{color:#5A6B65;opacity:1}
+</style>
+</helmet>
+<div style="position: relative; height: 100vh; min-height: 420px; max-width: 480px; margin: 0 auto; box-sizing: border-box; overflow: hidden; display: flex; flex-direction: column; background: #E9F0EC; color: #12302B; font-family: Inter, Arial, sans-serif; font-size: 1rem; line-height: 1.4">
+
+<!-- ÇALIŞ -->
+<sc-if value="{{ is.home }}" hint-placeholder-val="{{ true }}">
+<div style="flex: 1; min-height: 0; overflow-y: auto; padding: 20px 20px 28px; display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+<h1 style="margin: 0; font-family: 'Space Grotesk', Arial, sans-serif; font-size: 1.75rem; line-height: 1.15; font-weight: 700">Çalış</h1>
+<button aria-label="Büyük yazı" aria-pressed="{{ big }}" onClick="{{ toggleBig }}" style="flex: none; height: 44px; padding: 0 14px; border-radius: 22px; background: {{ bigBg }}; color: {{ bigFg }}; font-weight: 600">Aa</button>
+</div>
+
+<div style="background: #12302B; color: #F1F6F3; border-radius: 24px; padding: 20px; display: flex; flex-direction: column; gap: 18px">
+<button onClick="{{ openPickHome }}" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px">
+<span style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+<span style="font-family: 'Space Grotesk', Arial, sans-serif; font-size: 1.5rem; line-height: 1.2; font-weight: 600">{{ sel.sName }}</span>
+<span style="color: #BFD3CB">{{ sel.t }}</span>
+</span>
+<span style="flex: none; font-weight: 600; color: #F2B65A; text-decoration: underline; text-underline-offset: 4px">Değiştir</span>
+</button>
+<button onClick="{{ start }}" style="min-height: 64px; border-radius: 18px; background: #E8A33D; color: #1E1A10; text-align: center; font-family: 'Space Grotesk', Arial, sans-serif; font-size: 1.375rem; font-weight: 700">Başlat</button>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', Arial, sans-serif; font-size: 1.25rem; font-weight: 600">Bugün</h2>
+<span style="color: #3F524D">{{ today.dur }} · {{ today.q }} soru</span>
+</div>
+<sc-if value="{{ today.empty }}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; color: #3F524D">Bugün henüz oturum yok. Başlat’a dokununca ilk kaydın burada görünür.</p>
+</sc-if>
+<sc-for list="{{ today.list }}" as="x" hint-placeholder-count="2">
+<button onClick="{{ x.open }}" style="background: #FBFDFB; border-radius: 16px; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 64px">
+<span style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+<span style="font-weight: 600">{{ x.name }}</span>
+<span style="font-size: 0.875rem; color: #4A5D57">{{ x.time }} · {{ x.dur }}</span>
+</span>
+<span style="flex: none; text-align: right; display: flex; flex-direction: column; gap: 2px">
+<span style="font-weight: 600">{{ x.q }} soru</span>
+<span style="font-size: 0.875rem; color: #12806A; font-weight: 600">Düzelt</span>
+</span>
+</button>
+</sc-for>
+</div>
+<p style="margin: auto 0 0; font-size: 0.8125rem; color: #4A5D57">Taslak: veriler örnektir. Sayfa yenilenince başa döner.</p>
+</div>
+</sc-if>
+
+<!-- OTURUM -->
+<sc-if value="{{ is.live }}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; min-height: 0; overflow-y: auto; background: #12302B; color: #F1F6F3; padding: 24px 20px 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+<h1 style="margin: 0; font-family: 'Space Grotesk', Arial, sans-serif; font-size: 1.5rem; line-height: 1.2; font-weight: 600">{{ live.sName }}</h1>
+<span style="color: #BFD3CB">{{ live.t }}</span>
+</div>
+<button onClick="{{ openPickLive }}" style="flex: none; min-height: 44px; padding: 0 16px; border-radius: 22px; background: #1F473F; font-weight: 600">Ders değiştir</button>
+</div>
+
+<div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; padding: 16px 0">
+<span style="font-weight: 600; padding: 6px 14px; border-radius: 16px; background: {{ live.tagBg }}; color: {{ live.tagFg }}">{{ live.tag }}</span>
+<span role="timer" style="font-family: 'Space Grotesk', Arial, sans-serif; font-variant-numeric: tabular-nums; font-size: clamp(3.5rem, 21vw, 6rem); line-height: 1; font-weight: 600; color: {{ live.clockFg }}">{{ live.clock }}</span>
+<span style="min-height: 1.4em; color: #BFD3CB">{{ live.sub }}</span>
+</div>
+
+<sc-if value="{{ live.hasParts }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 6px; border-top: 1px solid #2E5A52; padding-top: 14px">
+<sc-for list="{{ live.parts }}" as="p" hint-placeholder-count="1">
+<div style="display: flex; justify-content: space-between; gap: 12px; color: #BFD3CB"><span>{{ p.name }}</span><span style="flex: none">{{ p.dur }}</span></div>
+</sc-for>
+</div>
+</sc-if>
+
+<div style="display: flex; flex-direction: column; gap: 12px">
+<sc-if value="{{ live.running }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; gap: 12px">
+<button onClick="{{ pause }}" style="flex: 1; min-height: 60px; border-radius: 18px; background: #1F473F; text-align: center; font-size: 1.125rem; font-weight: 600">Duraklat</button>
+<button onClick="{{ rest }}" style="flex: 1; min-height: 60px; border-radius: 18px; background: #1F473F; text-align: center; font-size: 1.125rem; font-weight: 600">Mola ver</button>
+</div>
+</sc-if>
+<sc-if value="{{ live.stopped }}" hint-placeholder-val="{{ false }}">
+<button onClick="{{ resume }}" style="min-height: 60px; border-radius: 18px; background: #E8A33D; color: #1E1A10; text-align: center; font-size: 1.125rem; font-weight: 600">Çalışmaya dön</button>
+</sc-if>
+<button onClick="{{ finish }}" style="min-height: 60px; border-radius: 18px; background: #F1F6F3; color: #12302B; text-align: center; font-size: 1.125rem; font-weight: 600">Bitir</button>
+</div>
+</div>
+</sc-if>
+
+<!-- SONUÇ GİRİŞİ -->
+<sc-if value="{{ is.result }}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; min-height: 0; overflow-y: auto; padding: 12px 20px 24px; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; align-items: center; justify-content: space-between; min-height: 44px">
+<sc-if value="{{ res.canBack }}" hint-placeholder-val="{{ true }}">
+<button onClick="{{ res.back }}" style="min-height: 44px; font-weight: 600; color: #12302B; display: flex; align-items: center; gap: 6px"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.5 4.5 7 10l5.5 5.5"></path></svg>{{ res.backLabel }}</button>
+</sc-if>
+<span style="color: #4A5D57; margin-left: auto">{{ res.step }}</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h1 style="margin: 0; font-family: 'Space Grotesk', Arial, sans-serif; font-size: 1.75rem; line-height: 1.15; font-weight: 700">{{ res.name }}</h1>
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px">
+<span style="color: #3F524D">{{ res.dur }} · {{ res.time }}</span>
+<button onClick="{{ res.toggleTime }}" aria-expanded="{{ res.editTime }}" style="min-height: 44px; font-weight: 600; color: #12806A">Saati düzelt</button>
+</div>
+<sc-if value="{{ res.editTime }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; gap: 12px">
+<label style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; font-size: 0.875rem; font-weight: 600">Başlangıç<input type="time" value="{{ res.ts }}" onChange="{{ res.setTs }}" style="width: 100%; height: 48px; padding: 0 12px; border: 1.5px solid #7F928B; border-radius: 12px; background: #FBFDFB; font-size: 1rem"></label>
+<label style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; font-size: 0.875rem; font-weight: 600">Bitiş<input type="time" value="{{ res.te }}" onChange="{{ res.setTe }}" style="width: 100%; height: 48px; padding: 0 12px; border: 1.5px solid #7F928B; border-radius: 12px; background: #FBFDFB; font-size: 1rem"></label>
+</div>
+</sc-if>
+</div>
+
+<div style="background: #FBFDFB; border-radius: 20px; padding: 4px 16px; display: flex; flex-direction: column">
+<sc-for list="{{ res.rows }}" as="r" hint-placeholder-count="3">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 0; border-bottom: 1px solid #D5E0DA">
+<label for="{{ r.id }}" style="flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; font-weight: 600"><span aria-hidden="true" style="flex: none; width: 12px; height: 12px; border-radius: 4px; background: {{ r.color }}"></span>{{ r.label }}</label>
+<div style="flex: none; display: flex; align-items: center; gap: 6px">
+<button aria-label="{{ r.minusLabel }}" onClick="{{ r.minus }}" style="width: 48px; height: 48px; border-radius: 14px; background: #E0EAE5; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 10h12"></path></svg></button>
+<input id="{{ r.id }}" inputmode="numeric" autocomplete="off" placeholder="0" value="{{ r.value }}" onChange="{{ r.set }}" style="width: 4rem; height: 48px; border: 1.5px solid #7F928B; border-radius: 14px; background: #FFFFFF; text-align: center; font-family: 'Space Grotesk', Arial, sans-serif; font-size: 1.375rem; font-weight: 600">
+<button aria-label="{{ r.plusLabel }}" onClick="{{ r.plus }}" style="width: 48px; height: 48px; border-radius: 14px; background: #E0EAE5; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 10h12M10 4v12"></path></svg></button>
+</div>
+</div>
+</sc-for>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 0">
+<span style="display: flex; align-items: center; gap: 10px; font-weight: 600"><span aria-hidden="true" style="flex: none; width: 12px; height: 12px; border-radius: 4px; background: #7F928B"></span>Boş</span>
+<span style="display: flex; align-items: baseline; gap: 10px"><span style="font-size: 0.875rem; color: #4A5D57">kalan sorular</span><span style="min-width: 2ch; text-align: right; font-family: 'Space Grotesk', Arial, sans-serif; font-size: 1.375rem; font-weight: 600">{{ res.blank }}</span></span>
+</div>
+</div>
+
+<sc-if value="{{ res.error }}" hint-placeholder-val="{{ false }}">
+<p role="alert" style="margin: 0; padding: 12px 16px; border-radius: 14px; background: #FBE3D8; color: #7A2E08; font-weight: 500">{{ res.error }}</p>
+</sc-if>
+<sc-if value="{{ res.hasRate }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: center; gap: 16px">
+<span style="flex: none; font-family: 'Space Grotesk', Arial, sans-serif; font-size: 2.25rem; line-height: 1; font-weight: 700">{{ res.rate }}</span>
+<span style="font-size: 0.875rem; color: #3F524D">başarı. Doğru ÷ (doğru + yanlış); boşlar katılmaz.</span>
+</div>
+</sc-if>
+<sc-if value="{{ res.isZero }}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; color: #3F524D">Soru çözmeden yalnızca konu çalıştıysan böyle kaydedebilirsin.</p>
+</sc-if>
+
+<button disabled="{{ res.bad }}" onClick="{{ res.save }}" style="margin-top: auto; flex: none; min-height: 60px; border-radius: 18px; background: {{ res.saveBg }}; color: {{ res.saveFg }}; text-align: center; font-size: 1.125rem; font-weight: 600">{{ res.saveLabel }}</button>
+</div>
+</sc-if>
+
+<!-- KAYDEDİLDİ -->
+<sc-if value="{{ is.saved }}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; min-height: 0; overflow-y: auto; padding: 40px 20px 24px; display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<span aria-hidden="true" style="width: 56px; height: 56px; border-radius: 28px; background: #12806A; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14.5 11.5 20 22 8.5"></path></svg></span>
+<h1 style="margin: 0; font-family: 'Space Grotesk', Arial, sans-serif; font-size: 1.75rem; line-height: 1.15; font-weight: 700">Oturum kaydedildi</h1>
+<p style="margin: 0; color: #3F524D">Kayıt telefonunda. İnternet gerekmez.</p>
+</div>
+<div style="background: #FBFDFB; border-radius: 20px; padding: 6px 16px">
+<sc-for list="{{ saved.list }}" as="x" hint-placeholder-count="1">
+<div style="padding: 12px 0; display: flex; flex-direction: column; gap: 2px">
+<div style="display: flex; justify-content: space-between; gap: 12px; font-weight: 600"><span>{{ x.name }}</span><span style="flex: none">{{ x.dur }}</span></div>
+<span style="color: #3F524D">{{ x.line }}</span>
+</div>
+</sc-for>
+</div>
+<sc-for list="{{ saved.wrong }}" as="w" hint-placeholder-count="1">
+<div style="background: #FBFDFB; border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-weight: 600">{{ w.title }}</span>
+<span style="color: #3F524D">{{ w.sub }}</span>
+</div>
+<button onClick="{{ w.add }}" style="min-height: 52px; border-radius: 16px; background: #12302B; color: #F1F6F3; text-align: center; font-weight: 600">{{ w.btn }}</button>
+</div>
+</sc-for>
+<div style="margin-top: auto; display: flex; gap: 12px">
+<button onClick="{{ goReport }}" style="flex: 1; min-height: 56px; border-radius: 18px; background: #D3E1DA; text-align: center; font-weight: 600">Raporu gör</button>
+<button onClick="{{ goHome }}" style="flex: 1; min-height: 56px; border-radius: 18px; background: #D3E1DA; text-align: center; font-weight: 600">Bitti</button>
+</div>
+</div>
+</sc-if>
+
+<!-- YANLIŞLARIM -->
+<sc-if value="{{ is.arch }}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; min-height: 0; overflow-y: auto; padding: 20px 20px 28px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+<h1 style="margin: 0; font-family: 'Space Grotesk', Arial, sans-serif; font-size: 1.75rem; line-height: 1.15; font-weight: 700">Yanlışlarım</h1>
+<button onClick="{{ addFree }}" style="flex: none; min-height: 44px; padding: 0 16px; border-radius: 22px; background: #12302B; color: #F1F6F3; font-weight: 600">Soru ekle</button>
+</div>
+<input aria-label="Arşivde ara" value="{{ arch.query }}" onChange="{{ arch.setQuery }}" placeholder="Konu, soru metni veya numara ara" style="flex: none; width: 100%; height: 52px; padding: 0 16px; border: 1.5px solid #7F928B; border-radius: 16px; background: #FBFDFB">
+<div style="flex: none; display: flex; background: #D3E1DA; border-radius: 16px; padding: 4px">
+<sc-for list="{{ arch.states }}" as="c" hint-placeholder-count="3">
+<button aria-pressed="{{ c.on }}" onClick="{{ c.pick }}" style="flex: 1 1 auto; min-height: 44px; padding: 4px 6px; border-radius: 12px; background: {{ c.bg }}; color: {{ c.fg }}; text-align: center; font-size: 0.9375rem; line-height: 1.2; font-weight: 600">{{ c.label }}</button>
+</sc-for>
+</div>
+<div style="flex: none; display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{ arch.subs }}" as="c" hint-placeholder-count="4">
+<button aria-pressed="{{ c.on }}" onClick="{{ c.pick }}" style="min-height: 44px; padding: 0 14px; border-radius: 22px; background: {{ c.bg }}; color: {{ c.fg }}; font-weight: 500">{{ c.label }}</button>
+</sc-for>
+</div>
+<sc-if value="{{ arch.empty }}" hint-placeholder-val="{{ false }}">
+<p style="margin: 8px 0; color: #3F524D">Bu aramaya uyan soru yok. Filtreyi “Tümü” yapmayı dene.</p>
+</sc-if>
+<sc-for list="{{ arch.list }}" as="x" hint-placeholder-count="4">
+<button onClick="{{ x.open }}" style="flex: none; background: #FBFDFB; border-radius: 18px; padding: 12px; display: flex; gap: 14px; align-items: center">
+<span aria-hidden="true" style="flex: none; width: 76px; height: 76px; border-radius: 10px; background: #F3EFE3; display: flex; align-items: center; justify-content: center"><svg width="64" height="64" viewBox="0 0 120 120" fill="none" stroke="#2B3A5C" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="{{ x.path }}"></path></svg></span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+<span style="display: flex; flex-direction: column"><span style="font-weight: 600">{{ x.t }}</span><span style="font-size: 0.875rem; color: #4A5D57">{{ x.sName }} · {{ x.when }}</span></span>
+<span style="display: flex; flex-wrap: wrap; align-items: center; gap: 5px">
+<sc-for list="{{ x.tries }}" as="r" hint-placeholder-count="2"><span style="width: 22px; height: 22px; border-radius: 7px; background: {{ r.color }}; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg role="img" aria-label="{{ r.word }}" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="{{ r.icon }}"></path></svg></span></sc-for>
+<span style="font-size: 0.875rem; color: #3F524D; padding-left: 3px">{{ x.count }}</span>
+</span>
+</span>
+</button>
+</sc-for>
+</div>
+</sc-if>
+
+<!-- SORU -->
+<sc-if value="{{ is.q }}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; min-height: 0; overflow-y: auto; padding: 12px 20px 24px; display: flex; flex-direction: column; gap: 18px">
+<button onClick="{{ goArch }}" style="align-self: flex-start; min-height: 44px; font-weight: 600; display: flex; align-items: center; gap: 6px"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.5 4.5 7 10l5.5 5.5"></path></svg>Yanlışlarım</button>
+<div style="background: #F3EFE3; color: #2B3A5C; border-radius: 18px; padding: 18px; display: flex; flex-direction: column; align-items: center; gap: 8px">
+<p style="margin: 0; align-self: stretch; font-size: 1.0625rem; font-weight: 500">{{ q.text }}</p>
+<svg aria-hidden="true" width="132" height="132" viewBox="0 0 120 120" fill="none" stroke="#2B3A5C" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="{{ q.path }}"></path></svg>
+</div>
+<div style="display: flex; flex-direction: column; gap: 2px">
+<h1 style="margin: 0; font-family: 'Space Grotesk', Arial, sans-serif; font-size: 1.5rem; line-height: 1.2; font-weight: 700">{{ q.t }}</h1>
+<span style="color: #3F524D">{{ q.meta }}</span>
+</div>
+<div style="background: #FBFDFB; border-radius: 20px; padding: 6px 16px">
+<sc-for list="{{ q.tries }}" as="r" hint-placeholder-count="3">
+<div style="display: flex; align-items: center; gap: 12px; min-height: 48px">
+<span aria-hidden="true" style="flex: none; width: 26px; height: 26px; border-radius: 8px; background: {{ r.color }}; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="{{ r.icon }}"></path></svg></span>
+<span style="flex: 1; font-weight: 600">{{ r.word }}</span>
+<span style="color: #3F524D">{{ r.when }}</span>
+</div>
+</sc-for>
+</div>
+<div style="margin-top: auto; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 1rem; font-weight: 600">Tekrar çözdün mü? Sonucu seç</h2>
+<div style="display: flex; gap: 10px">
+<sc-for list="{{ q.choices }}" as="c" hint-placeholder-count="3">
+<button onClick="{{ c.pick }}" style="flex: 1; min-height: 60px; border-radius: 16px; background: {{ c.bg }}; color: #FFFFFF; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="{{ c.icon }}"></path></svg>{{ c.label }}</button>
+</sc-for>
+</div>
+</div>
+</div>
+</sc-if>
+
+<!-- SORU EKLE -->
+<sc-if value="{{ is.add }}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; min-height: 0; overflow-y: auto; padding: 12px 20px 24px; display: flex; flex-direction: column; gap: 18px">
+<button onClick="{{ add.back }}" style="align-self: flex-start; min-height: 44px; font-weight: 600; display: flex; align-items: center; gap: 6px"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.5 4.5 7 10l5.5 5.5"></path></svg>Vazgeç</button>
+<h1 style="margin: 0; font-family: 'Space Grotesk', Arial, sans-serif; font-size: 1.75rem; line-height: 1.15; font-weight: 700">Arşive soru ekle</h1>
+<sc-if value="{{ add.noPhoto }}" hint-placeholder-val="{{ true }}">
+<button onClick="{{ add.shoot }}" style="flex: none; min-height: 168px; border-radius: 18px; border: 2px dashed #7F928B; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; padding: 16px"><svg aria-hidden="true" width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"><path d="M5 12h7l3-5h10l3 5h7v20H5z"></path><circle cx="20" cy="21.5" r="6"></circle></svg><span style="font-size: 1.125rem; font-weight: 600">Fotoğraf çek</span><span style="font-size: 0.875rem; color: #3F524D">Taslakta kamera açılmaz, örnek soru gelir.</span></button>
+</sc-if>
+<sc-if value="{{ add.photo }}" hint-placeholder-val="{{ false }}">
+<div style="flex: none; min-height: 168px; box-sizing: border-box; border-radius: 18px; background: #F3EFE3; color: #2B3A5C; padding: 16px; display: flex; align-items: center; gap: 12px"><p style="flex: 1; margin: 0; font-weight: 500">Örnek soru fotoğrafı</p><svg aria-hidden="true" width="120" height="120" viewBox="0 0 120 120" fill="none" stroke="#2B3A5C" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 14h84v92H18zM30 32h60M30 44h60M30 56h36M36 72h8v8h-8zM52 76h34M36 88h8v8h-8zM52 92h34"></path></svg></div>
+</sc-if>
+<button onClick="{{ openPickAdd }}" style="flex: none; background: #FBFDFB; border-radius: 16px; padding: 12px 16px; min-height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 12px"><span style="display: flex; flex-direction: column; min-width: 0"><span style="font-weight: 600">{{ add.t }}</span><span style="font-size: 0.875rem; color: #4A5D57">{{ add.sName }}</span></span><span style="flex: none; font-weight: 600; color: #12806A">Değiştir</span></button>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-weight: 600">Sonuç</span>
+<div style="display: flex; gap: 8px"><sc-for list="{{ add.results }}" as="c" hint-placeholder-count="2"><button aria-pressed="{{ c.on }}" onClick="{{ c.pick }}" style="flex: 1; min-height: 48px; border-radius: 14px; background: {{ c.bg }}; color: {{ c.fg }}; text-align: center; font-weight: 600">{{ c.label }}</button></sc-for></div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-weight: 600">Zorluk</span>
+<div style="display: flex; gap: 8px"><sc-for list="{{ add.diffs }}" as="c" hint-placeholder-count="3"><button aria-pressed="{{ c.on }}" onClick="{{ c.pick }}" style="flex: 1; min-height: 48px; border-radius: 14px; background: {{ c.bg }}; color: {{ c.fg }}; text-align: center; font-weight: 600">{{ c.label }}</button></sc-for></div>
+</div>
+<sc-if value="{{ add.linked }}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; color: #3F524D">{{ add.linked }}</p>
+</sc-if>
+<button disabled="{{ add.noPhoto }}" onClick="{{ add.save }}" style="margin-top: auto; flex: none; min-height: 60px; border-radius: 18px; background: {{ add.saveBg }}; color: {{ add.saveFg }}; text-align: center; font-size: 1.125rem; font-weight: 600">{{ add.saveLabel }}</button>
+</div>
+</sc-if>
+
+<!-- RAPOR -->
+<sc-if value="{{ is.report }}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; min-height: 0; overflow-y: auto; padding: 20px 20px 28px; display: flex; flex-direction: column; gap: 20px">
+<h1 style="margin: 0; min-height: 44px; display: flex; align-items: center; font-family: 'Space Grotesk', Arial, sans-serif; font-size: 1.75rem; line-height: 1.15; font-weight: 700">Rapor</h1>
+<div style="flex: none; display: flex; background: #D3E1DA; border-radius: 16px; padding: 4px">
+<sc-for list="{{ rep.ranges }}" as="c" hint-placeholder-count="4">
+<button aria-pressed="{{ c.on }}" onClick="{{ c.pick }}" style="flex: 1; min-height: 44px; border-radius: 12px; background: {{ c.bg }}; color: {{ c.fg }}; text-align: center; font-size: 0.9375rem; font-weight: 600">{{ c.label }}</button>
+</sc-for>
+</div>
+<sc-if value="{{ rep.custom }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<label style="flex: 1 1 140px; min-width: 0; display: flex; flex-direction: column; gap: 4px; font-size: 0.875rem; font-weight: 600">İlk gün<input type="date" value="{{ rep.from }}" max="{{ rep.to }}" onChange="{{ rep.setFrom }}" style="width: 100%; height: 48px; padding: 0 10px; border: 1.5px solid #7F928B; border-radius: 12px; background: #FBFDFB; font-size: 1rem"></label>
+<label style="flex: 1 1 140px; min-width: 0; display: flex; flex-direction: column; gap: 4px; font-size: 0.875rem; font-weight: 600">Son gün<input type="date" value="{{ rep.to }}" min="{{ rep.from }}" onChange="{{ rep.setTo }}" style="width: 100%; height: 48px; padding: 0 10px; border: 1.5px solid #7F928B; border-radius: 12px; background: #FBFDFB; font-size: 1rem"></label>
+</div>
+</sc-if>
+
+<sc-if value="{{ rep.empty }}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; color: #3F524D">Bu aralıkta kayıt yok. Bir oturum bitirdiğinde rapor kendiliğinden dolar.</p>
+</sc-if>
+<sc-if value="{{ rep.has }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<span style="font-family: 'Space Grotesk', Arial, sans-serif; font-size: 2.5rem; line-height: 1.05; font-weight: 700">{{ rep.dur }}</span>
+<span style="color: #3F524D">{{ rep.durNote }}</span>
+</div>
+
+<sc-if value="{{ rep.chart }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 0.875rem; color: #3F524D; min-height: 1.4em">{{ rep.caption }}</span>
+<div style="position: relative; height: 132px; display: flex; border-bottom: 1.5px solid #7F928B">
+<sc-for list="{{ rep.bars }}" as="b" hint-placeholder-count="7">
+<button aria-label="{{ b.label }}" aria-pressed="{{ b.on }}" onClick="{{ b.pick }}" style="flex: 1; min-width: 0; height: 100%; padding: 0 1px; display: flex; align-items: flex-end; justify-content: center"><span style="display: block; width: 100%; max-width: 24px; height: {{ b.h }}; border-radius: 4px 4px 0 0; background: {{ b.color }}"></span></button>
+</sc-for>
+</div>
+<div aria-hidden="true" style="display: flex; justify-content: {{ rep.axisJust }}"><sc-for list="{{ rep.axis }}" as="a" hint-placeholder-count="7"><span style="flex: {{ rep.axisFlex }}; text-align: center; font-size: 0.8125rem; color: #4A5D57; white-space: nowrap">{{ a.label }}</span></sc-for></div>
+</div>
+</sc-if>
+
+<div style="background: #FBFDFB; border-radius: 20px; padding: 18px 16px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px">
+<span style="display: flex; flex-direction: column"><span style="font-family: 'Space Grotesk', Arial, sans-serif; font-size: 1.75rem; line-height: 1.15; font-weight: 700">{{ rep.q }}</span><span style="color: #3F524D">çözülen soru</span></span>
+<span style="display: flex; flex-direction: column; text-align: right"><span style="font-family: 'Space Grotesk', Arial, sans-serif; font-size: 1.75rem; line-height: 1.15; font-weight: 700">{{ rep.rate }}</span><span style="color: #3F524D">başarı</span></span>
+</div>
+<div aria-hidden="true" style="display: flex; gap: 2px; height: 16px"><span style="flex: {{ rep.d }} 0 0px; background: #12806A; border-radius: 4px"></span><span style="flex: {{ rep.y }} 0 0px; background: #D9622B; border-radius: 4px"></span><span style="flex: {{ rep.b }} 0 0px; background: #7F928B; border-radius: 4px"></span></div>
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 14px">
+<span style="display: flex; align-items: center; gap: 7px"><span aria-hidden="true" style="width: 12px; height: 12px; border-radius: 4px; background: #12806A"></span>{{ rep.d }} doğru</span>
+<span style="display: flex; align-items: center; gap: 7px"><span aria-hidden="true" style="width: 12px; height: 12px; border-radius: 4px; background: #D9622B"></span>{{ rep.y }} yanlış</span>
+<span style="display: flex; align-items: center; gap: 7px"><span aria-hidden="true" style="width: 12px; height: 12px; border-radius: 4px; background: #7F928B"></span>{{ rep.b }} boş</span>
+</div>
+<span style="font-size: 0.875rem; color: #3F524D">Başarı = doğru ÷ (doğru + yanlış). Boşlar ayrı sayılır. Bu formül öneridir, henüz kesinleşmedi.</span>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', Arial, sans-serif; font-size: 1.25rem; font-weight: 600">Dersler</h2>
+<sc-for list="{{ rep.subs }}" as="s" hint-placeholder-count="4">
+<div style="background: #FBFDFB; border-radius: 16px">
+<button aria-expanded="{{ s.open }}" onClick="{{ s.toggle }}" style="width: 100%; box-sizing: border-box; padding: 14px 16px; min-height: 64px; display: flex; flex-direction: column; gap: 8px">
+<span style="display: flex; justify-content: space-between; gap: 12px; font-weight: 600"><span>{{ s.name }}</span><span style="flex: none">{{ s.rate }}</span></span>
+<span aria-hidden="true" style="display: block; height: 8px; border-radius: 4px; background: #D5E0DA"><span style="display: block; height: 8px; width: {{ s.w }}; border-radius: 4px; background: #12806A"></span></span>
+<span style="font-size: 0.875rem; color: #3F524D">{{ s.line }}</span>
+</button>
+<sc-if value="{{ s.open }}" hint-placeholder-val="{{ false }}">
+<div style="padding: 0 16px 12px; display: flex; flex-direction: column">
+<sc-for list="{{ s.topics }}" as="t" hint-placeholder-count="2"><div style="display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px solid #D5E0DA"><span style="min-width: 0">{{ t.name }}</span><span style="flex: none; color: #3F524D">{{ t.line }}</span></div></sc-for>
+</div>
+</sc-if>
+</div>
+</sc-for>
+</div>
+</sc-if>
+
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', Arial, sans-serif; font-size: 1.25rem; font-weight: 600">Arşiv</h2>
+<p style="margin: 0; color: #3F524D">{{ rep.arch }}</p>
+</div>
+</div>
+</sc-if>
+
+<!-- ALT MENÜ -->
+<sc-if value="{{ is.tabs }}" hint-placeholder-val="{{ true }}">
+<nav aria-label="Ana menü" style="flex: none; display: flex; background: #FBFDFB; border-top: 1px solid #C9D7D0; padding: 6px 8px 10px">
+<sc-for list="{{ tabs }}" as="t" hint-placeholder-count="3">
+<button aria-current="{{ t.cur }}" onClick="{{ t.go }}" style="flex: 1; min-width: 0; min-height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: {{ t.fg }}; font-size: 0.8125rem; font-weight: 600"><span aria-hidden="true" style="display: flex; padding: 3px 18px; border-radius: 14px; background: {{ t.bg }}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="{{ t.icon }}"></path></svg></span>{{ t.label }}</button>
+</sc-for>
+</nav>
+</sc-if>
+
+<!-- BİLDİRİM -->
+<sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="position: absolute; left: 16px; right: 16px; top: 12px; background: #12302B; color: #F1F6F3; border-radius: 16px; padding: 6px 8px 6px 16px; min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 12px"><span>{{ toast }}</span><sc-if value="{{ undo }}" hint-placeholder-val="{{ false }}"><button onClick="{{ undo }}" style="flex: none; min-height: 44px; padding: 0 12px; font-weight: 600; color: #F2B65A">Geri al</button></sc-if></div>
+</sc-if>
+
+<!-- DERS VE KONU SEÇİMİ -->
+<sc-if value="{{ pick.open }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end">
+<button aria-label="Kapat" onClick="{{ pick.close }}" style="position: absolute; inset: 0; width: 100%; background: rgba(8, 24, 21, 0.62)"></button>
+<div role="dialog" aria-label="Ders ve konu seç" style="position: relative; max-height: 90%; box-sizing: border-box; overflow-y: auto; background: #E9F0EC; color: #12302B; border-radius: 24px 24px 0 0; padding: 22px 20px 24px; display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', Arial, sans-serif; font-size: 1.25rem; font-weight: 600">Ders</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{ pick.subs }}" as="c" hint-placeholder-count="5"><button aria-pressed="{{ c.on }}" onClick="{{ c.pick }}" style="min-height: 48px; padding: 0 16px; border-radius: 24px; background: {{ c.bg }}; color: {{ c.fg }}; font-weight: 500">{{ c.label }}</button></sc-for></div>
+<h2 style="margin: 6px 0 0; font-family: 'Space Grotesk', Arial, sans-serif; font-size: 1.25rem; font-weight: 600">Konu</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{ pick.topics }}" as="c" hint-placeholder-count="5"><button aria-pressed="{{ c.on }}" onClick="{{ c.pick }}" style="min-height: 48px; padding: 0 16px; border-radius: 24px; background: {{ c.bg }}; color: {{ c.fg }}; font-weight: 500">{{ c.label }}</button></sc-for></div>
+<div style="display: flex; gap: 8px"><input aria-label="Yeni konu" value="{{ pick.text }}" onChange="{{ pick.setText }}" placeholder="Listede yoksa yaz" style="flex: 1; height: 48px; padding: 0 14px; border: 1.5px solid #7F928B; border-radius: 14px; background: #FBFDFB"><button onClick="{{ pick.addTopic }}" style="flex: none; min-height: 48px; padding: 0 16px; border-radius: 14px; background: #D3E1DA; font-weight: 600">Konu ekle</button></div>
+<button onClick="{{ pick.ok }}" style="flex: none; margin-top: 8px; min-height: 60px; border-radius: 18px; background: #12302B; color: #F1F6F3; text-align: center; font-size: 1.125rem; font-weight: 600">{{ pick.okLabel }}</button>
+</div>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start":{"editor":"enum","options":["calis","oturum","sonuc","yanlis","rapor"],"default":"calis"},"$preview":{"width":390,"height":844}}'>
+const DAY = 86400000, MIN = 60000;
+const MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+const WEEK = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'];
+const SUBJECTS = {
+  mat: { name: 'Matematik', code: 'MAT', topics: ['Trigonometri', 'Fonksiyonlar', 'Problemler', 'Olasılık'] },
+  fiz: { name: 'Fizik', code: 'FIZ', topics: ['Elektrik', 'Kuvvet ve hareket', 'Optik'] },
+  kim: { name: 'Kimya', code: 'KIM', topics: ['Mol kavramı', 'Asitler ve bazlar', 'Gazlar'] },
+  biy: { name: 'Biyoloji', code: 'BIY', topics: ['Hücre bölünmesi', 'Kalıtım'] },
+  tur: { name: 'Türkçe', code: 'TUR', topics: ['Paragraf', 'Dil bilgisi'] }
+};
+const RESULT = {
+  d: { word: 'Doğru', color: '#12806A', icon: 'M2.5 7.5 5.8 10.8 11.5 3.8' },
+  y: { word: 'Yanlış', color: '#C2501C', icon: 'M3 3l8 8M11 3l-8 8' },
+  b: { word: 'Boş', color: '#5F726B', icon: 'M3 7h8' }
+};
+const PHOTO = 'M18 14h84v92H18zM30 32h60M30 44h60M30 56h36M36 72h8v8h-8zM52 76h34M36 88h8v8h-8zM52 92h34';
+const two = (n) => String(n).padStart(2, '0');
+const dayStart = (t) => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); };
+const addDays = (t, n) => { const d = new Date(t); d.setDate(d.getDate() + n); return d.getTime(); };
+const hhmm = (t) => { const d = new Date(t); return two(d.getHours()) + ':' + two(d.getMinutes()); };
+const iso = (t) => { const d = new Date(t); return d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate()); };
+const fromIso = (s) => { const p = s.split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]).getTime(); };
+const dateText = (t) => { const d = new Date(t); return d.getDate() + ' ' + MONTHS[d.getMonth()]; };
+const ago = (t) => { const n = Math.round((dayStart(Date.now()) - dayStart(t)) / DAY); return n === 0 ? 'bugün' : n === 1 ? 'dün' : dateText(t); };
+const span = (ms) => {
+  if (ms < MIN) return Math.max(0, Math.floor(ms / 1000)) + ' sn';
+  const m = Math.round(ms / MIN), h = Math.floor(m / 60);
+  return h ? h + ' sa' + (m % 60 ? ' ' + (m % 60) + ' dk' : '') : m + ' dk';
+};
+const clock = (ms) => {
+  const s = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(s / 3600);
+  return (h ? h + ':' : '') + two(Math.floor(s / 60) % 60) + ':' + two(s % 60);
+};
+const length = (x) => Math.max(0, x.end - x.start - x.paused);
+const total = (x) => x.d + x.y + x.b;
+const rate = (d, y) => (d + y ? '%' + Math.round((100 * d) / (d + y)) : 'yok');
+const sum = (list, f) => list.reduce((a, x) => a + f(x), 0);
+
+// Örnek veri: her açılışta aynı sayılar, bugüne göre tarihlenir.
+function seedSessions(now) {
+  let r = 7;
+  const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
+  const base = { mat: 0.74, fiz: 0.62, kim: 0.7, biy: 0.82, tur: 0.86 };
+  const order = ['mat', 'tur', 'fiz', 'mat', 'kim', 'biy', 'mat', 'fiz', 'tur'];
+  const out = [];
+  let id = 1, k = 0;
+  for (let i = 62; i >= 1; i--) {
+    if (i % 7 === 3) continue;
+    const parts = 1 + Math.floor(rnd() * 2.4);
+    let at = addDays(dayStart(now), -i) + (15 * 60 + Math.floor(rnd() * 90)) * MIN;
+    for (let j = 0; j < parts; j++) {
+      const s = order[k++ % order.length], topics = SUBJECTS[s].topics;
+      const mins = 25 + Math.floor(rnd() * 40), q = 12 + Math.floor(rnd() * 22);
+      const b = Math.floor(rnd() * 3), y = Math.round((q - b) * (1 - base[s]) * (0.7 + rnd() * 0.6) * (1 + i / 160));
+      out.push({ id: id++, s, t: topics[Math.floor(rnd() * topics.length)], start: at, end: at + (mins + 5) * MIN, paused: 5 * MIN, d: q - b - y, y, b });
+      at += (mins + 20) * MIN;
+    }
+  }
+  if (new Date(now).getHours() >= 4) {
+    out.push({ id: id++, s: 'tur', t: 'Paragraf', start: now - 200 * MIN, end: now - 165 * MIN, paused: 0, d: 17, y: 2, b: 1 });
+    out.push({ id: id++, s: 'mat', t: 'Fonksiyonlar', start: now - 140 * MIN, end: now - 84 * MIN, paused: 6 * MIN, d: 18, y: 5, b: 1 });
+  }
+  return out;
+}
+function seedQuestions(now) {
+  const at = (n) => addDays(now, -n);
+  return [
+    { n: 125, s: 'mat', t: 'Trigonometri', diff: 'Orta', text: 'Dik kenarları 5 ve 12 birim olan dik üçgenin hipotenüsü kaç birimdir?', path: 'M20 98V38l84 60zM20 86h12v12', tries: [[21, 'y'], [14, 'y'], [7, 'd']] },
+    { n: 131, s: 'mat', t: 'Fonksiyonlar', diff: 'Zor', text: 'f(x) = 2x − 3 olduğuna göre f(f(2)) kaçtır?', path: 'M12 92h98M36 110V12M22 110 74 14M104 87l6 5-6 5M31 18l5-6 5 6', tries: [[6, 'y'], [1, 'y']] },
+    { n: 42, s: 'fiz', t: 'Elektrik', diff: 'Orta', text: '6 Ω ve 3 Ω’luk iki direnç paralel bağlıdır. Eşdeğer direnç kaç Ω’dur?', path: 'M8 60h16M24 34v52M24 34h14l5-9 9 18 9-18 9 18 5-9h21M24 86h14l5-9 9 18 9-18 9 18 5-9h21M96 34v52M96 60h16', tries: [[4, 'b']] },
+    { n: 18, s: 'kim', t: 'Mol kavramı', diff: 'Kolay', text: '36 gram su kaç moldür? (H₂O = 18 g/mol)', path: 'M46 14h28M51 14v32L24 98q-4 10 7 10h58q11 0 7-10L69 46V14M36 76h48M50 90h2M66 94h2', tries: [[12, 'y'], [3, 'd']] },
+    { n: 7, s: 'biy', t: 'Hücre bölünmesi', diff: 'Kolay', text: '2n = 46 kromozomlu bir hücre mitoz geçirirse oluşan hücrelerde kaç kromozom bulunur?', path: 'M60 40C44 12 10 26 10 60s34 48 50 20c16 28 50 14 50-20S76 12 60 40zM34 50l10 18M44 50 34 68M76 50l10 18M86 50 76 68', tries: [[9, 'y']] },
+    { n: 11, s: 'tur', t: 'Paragraf', diff: 'Orta', text: 'Bu parçanın ana düşüncesi aşağıdakilerden hangisidir?', path: PHOTO, tries: [[10, 'y'], [2, 'b']] }
+  ].map((x) => ({ ...x, id: SUBJECTS[x.s].code + '-' + String(x.n).padStart(6, '0'), tries: x.tries.map((a) => ({ at: at(a[0]), r: a[1] })) }));
+}
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const now = Date.now();
+    this.state = {
+      screen: 'home', big: false, sel: { s: 'mat', t: 'Trigonometri' }, extra: {},
+      sessions: seedSessions(now), questions: seedQuestions(now), nextId: 1000,
+      act: null, res: null, saved: [], pick: null, add: null, qid: null,
+      query: '', fState: 'wait', fSub: 'all',
+      range: 'week', from: iso(addDays(now, -13)), to: iso(now), bar: null, openSub: null, toast: '', undo: null
+    };
+  }
+  componentDidMount() {
+    this.tick = setInterval(() => { if (this.state.act && this.state.screen === 'live') this.forceUpdate(); }, 500);
+    this.applyStart();
+  }
+  componentDidUpdate(prev) {
+    if (prev && prev.start !== this.props.start) this.applyStart();
+  }
+  componentWillUnmount() {
+    clearInterval(this.tick);
+    clearTimeout(this.toastTimer);
+    document.documentElement.style.fontSize = '';
+  }
+  applyStart() {
+    const now = Date.now(), at = this.props.start;
+    const act = { s: 'mat', t: 'Trigonometri', start: now - 32 * MIN - 14000, paused: 4 * MIN, rests: 4 * MIN, mode: 'run', since: 0, parts: [] };
+    if (at === 'oturum') this.setState({ screen: 'live', act });
+    else if (at === 'sonuc') this.setState({ screen: 'result', act: { ...act, mode: 'pause', since: now }, res: { queue: [{ s: act.s, t: act.t, start: act.start, end: now, paused: act.paused }], i: 0, total: '20', d: '14', y: '4', ts: hhmm(act.start), te: hhmm(now), done: [] } });
+    else if (at === 'yanlis') this.setState({ screen: 'arch' });
+    else if (at === 'rapor') this.setState({ screen: 'report' });
+    else if (at === 'calis') this.setState({ screen: 'home' });
+  }
+  say(toast, undo) {
+    clearTimeout(this.toastTimer);
+    this.setState({ toast, undo: undo || null });
+    this.toastTimer = setTimeout(() => this.setState({ toast: '', undo: null }), undo ? 6000 : 3000);
+  }
+
+  // Süre, saniye sayarak değil zaman damgalarından hesaplanır.
+  studied(a, now) { return (a.mode === 'run' ? now : a.since) - a.start - a.paused; }
+  resumed(a, now) {
+    if (a.mode === 'run') return a;
+    const gap = now - a.since;
+    return { ...a, mode: 'run', paused: a.paused + gap, rests: a.rests + (a.mode === 'rest' ? gap : 0) };
+  }
+  start() {
+    const { s, t } = this.state.sel;
+    this.setState({ screen: 'live', act: { s, t, start: Date.now(), paused: 0, rests: 0, mode: 'run', since: 0, parts: [] } });
+  }
+  stop(mode) { this.setState((st) => ({ act: { ...st.act, mode, since: Date.now() } })); }
+  finish() {
+    const now = Date.now(), a = this.state.act;
+    const closed = this.resumed(a, now);
+    const queue = [...a.parts, { s: a.s, t: a.t, start: a.start, end: now, paused: closed.paused }];
+    this.setState({ screen: 'result', act: a.mode === 'run' ? { ...a, mode: 'pause', since: now } : a, res: this.openResult({ queue, done: [] }, 0) });
+  }
+  openResult(res, i) {
+    const x = res.queue[i], known = x.id != null;
+    return { ...res, i, editTime: false, timeTouched: false, ts: hhmm(x.start), te: hhmm(x.end), total: known ? String(total(x)) : '', d: known ? String(x.d) : '', y: known ? String(x.y) : '' };
+  }
+  edit(x) { this.setState({ screen: 'result', res: { ...this.openResult({ queue: [x], done: [] }, 0), editId: x.id } }); }
+  timed(res) {
+    const x = res.queue[res.i];
+    if (!res.timeTouched || !res.ts || !res.te) return x;
+    const put = (base, v) => { const d = new Date(base), p = v.split(':'); d.setHours(+p[0], +p[1], 0, 0); return d.getTime(); };
+    const start = put(x.start, res.ts);
+    let end = put(x.start, res.te);
+    if (end < start) end = addDays(end, 1);
+    return { ...x, start, end };
+  }
+  saveResult(v) {
+    const { res, sessions, nextId } = this.state;
+    const row = { ...this.timed(res), d: v.d, y: v.y, b: v.b };
+    if (res.editId != null) {
+      this.setState({ sessions: sessions.map((x) => (x.id === res.editId ? row : x)), screen: 'home', res: null });
+      this.say('Oturum güncellendi');
+      return;
+    }
+    row.id = nextId;
+    const done = [...res.done, row], last = res.i + 1 >= res.queue.length;
+    this.setState({
+      sessions: [...sessions, row], nextId: nextId + 1,
+      ...(last ? { screen: 'saved', saved: done, res: null, act: null } : { res: this.openResult({ ...res, done }, res.i + 1) })
+    });
+  }
+  openPick(from, cur) { this.setState({ pick: { from, s: cur.s, t: cur.t, text: '' } }); }
+  topics(s) { return [...SUBJECTS[s].topics, ...(this.state.extra[s] || [])]; }
+  addTopic() {
+    const p = this.state.pick, name = p.text.trim();
+    if (!name) return;
+    const same = this.topics(p.s).find((x) => x.toLocaleLowerCase('tr') === name.toLocaleLowerCase('tr'));
+    this.setState((st) => ({
+      extra: same ? st.extra : { ...st.extra, [p.s]: [...(st.extra[p.s] || []), name] },
+      pick: { ...p, t: same || name, text: '' }
+    }));
+  }
+  okPick() {
+    const { pick: p, act, add } = this.state, to = { s: p.s, t: p.t }, now = Date.now();
+    if (p.from === 'home') this.setState({ sel: to, pick: null });
+    if (p.from === 'add') this.setState({ add: { ...add, ...to }, pick: null });
+    if (p.from === 'live') {
+      if (act.s === p.s && act.t === p.t) { this.setState({ pick: null }); return; }
+      const a = this.resumed(act, now);
+      this.setState({ pick: null, sel: to, act: { ...to, start: now, paused: 0, rests: 0, mode: 'run', since: 0, parts: [...a.parts, { s: a.s, t: a.t, start: a.start, end: now, paused: a.paused }] } });
+    }
+  }
+  saveQuestion() {
+    const { add: a, questions } = this.state, code = SUBJECTS[a.s].code;
+    const n = Math.max(0, ...questions.filter((x) => x.s === a.s).map((x) => x.n)) + 1;
+    const item = { n, id: code + '-' + String(n).padStart(6, '0'), s: a.s, t: a.t, diff: a.diff, text: 'Örnek soru fotoğrafı', path: PHOTO, session: a.session, tries: [{ at: Date.now(), r: a.r }] };
+    this.setState({ questions: [...questions, item], add: null, screen: a.session ? 'saved' : 'arch', fState: 'wait', fSub: 'all', query: '' });
+    this.say(item.id + ' arşive eklendi');
+  }
+  retry(r) {
+    const { qid, questions } = this.state;
+    const count = questions.find((x) => x.id === qid).tries.length + 1;
+    this.setState({ questions: questions.map((x) => (x.id === qid ? { ...x, tries: [...x.tries, { at: Date.now(), r }] } : x)) });
+    this.say(count + '. deneme eklendi', () => {
+      this.setState((st) => ({ toast: '', undo: null, questions: st.questions.map((x) => (x.id === qid ? { ...x, tries: x.tries.slice(0, -1) } : x)) }));
+    });
+  }
+
+  chip(on, label, pick) { return { on, label, pick, bg: on ? '#12302B' : '#D3E1DA', fg: on ? '#F1F6F3' : '#12302B' }; }
+  seg(on, label, pick) { return { on, label, pick, bg: on ? '#FBFDFB' : 'transparent', fg: on ? '#12302B' : '#33463F' }; }
+
+  viewLive() {
+    const a = this.state.act, now = Date.now();
+    if (!a) return {};
+    const gap = now - a.since, rest = a.mode === 'rest', run = a.mode === 'run';
+    const rests = a.rests + (rest ? gap : 0);
+    return {
+      sName: SUBJECTS[a.s].name, t: a.t, running: run, stopped: !run,
+      clock: clock(this.studied(a, now)), clockFg: run ? '#F1F6F3' : '#8FAAA0',
+      tag: run ? 'Çalışıyorsun' : rest ? 'Moladasın' : 'Duraklatıldı',
+      tagBg: run ? '#E8A33D' : '#1F473F', tagFg: run ? '#1E1A10' : '#F1F6F3',
+      sub: rest ? 'Mola ' + clock(gap) : !run ? clock(gap) + ' süredir duruyor' : rests ? 'Toplam mola ' + span(rests) : 'Başlangıç ' + hhmm(a.start),
+      hasParts: a.parts.length > 0, parts: a.parts.map((p) => ({ name: SUBJECTS[p.s].name + ', ' + p.t, dur: span(length(p)) }))
+    };
+  }
+  viewResult() {
+    const r = this.state.res;
+    if (!r) return {};
+    const x = this.timed(r), num = (v) => parseInt(v, 10) || 0;
+    const d = num(r.d), y = num(r.y), all = r.total === '' ? d + y : num(r.total), b = all - d - y;
+    const badTime = r.timeTouched && (!r.ts || !r.te || x.end <= x.start);
+    const error = b < 0 ? 'Doğru ve yanlış toplamı ' + (d + y) + ', soru sayısı ' + all + '. Birini düzelt.' : badTime ? 'Bitiş saati başlangıçtan sonra olmalı.' : '';
+    const put = (o) => this.setState((st) => ({ res: { ...st.res, ...o } }));
+    const step = (key, by) => () => {
+      const cur = key === 'total' ? all : num(r[key]), next = Math.min(999, Math.max(0, cur + by)), o = { [key]: String(next) };
+      if (key !== 'total' && r.total !== '' && by > 0 && d + y + 1 > all) o.total = String(d + y + 1);
+      put(o);
+    };
+    const row = (id, label, color) => ({
+      id: 'giris-' + id, label, color, value: r[id], minusLabel: label + ' azalt', plusLabel: label + ' artır',
+      set: (e) => put({ [id]: e.target.value.replace(/\D/g, '').slice(0, 3) }), minus: step(id, -1), plus: step(id, 1)
+    });
+    const more = r.i + 1 < r.queue.length;
+    return {
+      name: SUBJECTS[x.s].name + ', ' + x.t, dur: span(length(x)), time: hhmm(x.start) + '–' + hhmm(x.end),
+      step: r.queue.length > 1 ? 'Ders ' + (r.i + 1) + ' / ' + r.queue.length : '',
+      canBack: r.editId != null || r.i === 0, backLabel: r.editId != null ? 'Vazgeç' : 'Oturuma dön',
+      back: () => this.setState({ screen: r.editId != null ? 'home' : 'live', res: null }),
+      editTime: r.editTime, toggleTime: () => put({ editTime: !r.editTime }), ts: r.ts, te: r.te,
+      setTs: (e) => put({ ts: e.target.value, timeTouched: true }), setTe: (e) => put({ te: e.target.value, timeTouched: true }),
+      rows: [row('total', 'Soru sayısı', '#12302B'), row('d', 'Doğru', '#12806A'), row('y', 'Yanlış', '#D9622B')],
+      blank: b < 0 ? '?' : String(b), error, bad: !!error, hasRate: !error && d + y > 0, rate: rate(d, y), isZero: !error && all === 0,
+      save: () => this.saveResult({ d, y, b }), saveLabel: more ? 'Kaydet ve sıradaki derse geç' : 'Kaydet',
+      saveBg: error ? '#C9D7D0' : '#12302B', saveFg: error ? '#4A5D57' : '#F1F6F3'
+    };
+  }
+  viewSaved() {
+    const { saved, questions } = this.state;
+    return {
+      list: saved.map((x) => ({ name: SUBJECTS[x.s].name + ', ' + x.t, dur: span(length(x)), line: total(x) ? total(x) + ' soru: ' + x.d + ' doğru, ' + x.y + ' yanlış, ' + x.b + ' boş' : 'Konu çalışması' })),
+      wrong: saved.filter((x) => x.y + x.b > 0).map((x) => {
+        const max = x.y + x.b, n = questions.filter((q) => q.session === x.id).length;
+        return {
+          title: SUBJECTS[x.s].name + ': ' + [x.y && x.y + ' yanlış', x.b && x.b + ' boş'].filter(Boolean).join(', '),
+          sub: n ? n + ' soru arşivde. Oturum toplamı ' + total(x) + ' olarak kaldı.' : 'İstediğin soruları arşive ekle, sonra tekrar çöz.',
+          btn: n ? 'Bir soru daha ekle' : 'Arşive soru ekle',
+          add: () => (n >= max ? this.say('Bu oturumun ' + max + ' sorusu da arşivde') : this.setState({ screen: 'add', add: { s: x.s, t: x.t, r: x.y ? 'y' : 'b', diff: 'Orta', photo: false, session: x.id, all: total(x) } }))
+        };
+      })
+    };
+  }
+  viewArchive() {
+    const { questions, query, fState, fSub } = this.state, low = (s) => s.toLocaleLowerCase('tr');
+    const last = (x) => x.tries[x.tries.length - 1];
+    const bySub = questions.filter((x) => fSub === 'all' || x.s === fSub);
+    const inState = (x, f) => f === 'all' || (f === 'done') === (last(x).r === 'd');
+    const words = low(query).split(/\s+/).filter(Boolean);
+    const list = bySub.filter((x) => inState(x, fState)).filter((x) => { const hay = low([x.id, x.t, x.text, SUBJECTS[x.s].name].join(' ')); return words.every((w) => hay.includes(w)); })
+      .sort((a, b) => last(b).at - last(a).at);
+    return {
+      query, setQuery: (e) => this.setState({ query: e.target.value }), empty: !list.length,
+      states: [['wait', 'Bekleyen'], ['done', 'Çözülen'], ['all', 'Tümü']].map((f) => this.seg(fState === f[0], f[1] + ' ' + bySub.filter((x) => inState(x, f[0])).length, () => this.setState({ fState: f[0] }))),
+      subs: [this.chip(fSub === 'all', 'Tüm dersler', () => this.setState({ fSub: 'all' })), ...Object.keys(SUBJECTS).filter((s) => questions.some((x) => x.s === s)).map((s) => this.chip(fSub === s, SUBJECTS[s].name, () => this.setState({ fSub: s })))],
+      list: list.map((x) => ({ t: x.t, sName: SUBJECTS[x.s].name, path: x.path, when: ago(last(x).at), tries: x.tries.map((r) => RESULT[r.r]), count: x.tries.length + ' deneme', open: () => this.setState({ screen: 'q', qid: x.id }) }))
+    };
+  }
+  viewQuestion() {
+    const x = this.state.questions.find((k) => k.id === this.state.qid);
+    if (!x) return {};
+    return {
+      text: x.text, path: x.path, t: x.t, meta: SUBJECTS[x.s].name + ' · ' + x.diff + ' · ' + x.id,
+      tries: x.tries.map((r) => ({ ...RESULT[r.r], when: ago(r.at) })),
+      choices: ['d', 'y', 'b'].map((k) => ({ label: RESULT[k].word, icon: RESULT[k].icon, bg: RESULT[k].color, pick: () => this.retry(k) }))
+    };
+  }
+  viewAdd() {
+    const a = this.state.add;
+    if (!a) return {};
+    const put = (o) => this.setState((st) => ({ add: { ...st.add, ...o } }));
+    return {
+      t: a.t, sName: SUBJECTS[a.s].name, photo: a.photo, noPhoto: !a.photo, shoot: () => put({ photo: true }),
+      back: () => this.setState({ screen: a.session ? 'saved' : 'arch', add: null }),
+      results: ['y', 'b'].map((k) => this.chip(a.r === k, RESULT[k].word, () => put({ r: k }))),
+      diffs: ['Kolay', 'Orta', 'Zor'].map((k) => this.chip(a.diff === k, k, () => put({ diff: k }))),
+      linked: a.session ? 'Bu soru az önceki oturuma bağlanır. Oturum toplamı ' + a.all + ' olarak kalır.' : '',
+      save: () => this.saveQuestion(), saveLabel: a.photo ? 'Arşive ekle' : 'Önce fotoğraf çek',
+      saveBg: a.photo ? '#12302B' : '#C9D7D0', saveFg: a.photo ? '#F1F6F3' : '#4A5D57'
+    };
+  }
+  viewReport() {
+    const { sessions, questions, range, from, to, bar, openSub } = this.state, today = dayStart(Date.now());
+    let a = today, z = addDays(today, 1);
+    if (range === 'week') a = addDays(today, -6);
+    if (range === 'month') a = addDays(today, -29);
+    if (range === 'custom') { a = fromIso(from); z = addDays(fromIso(to), 1); }
+    const days = Math.max(1, Math.round((z - a) / DAY));
+    const within = (lo, hi) => sessions.filter((x) => x.start >= lo && x.start < hi);
+    const now = within(a, z), before = within(addDays(a, -days), a);
+    const ms = sum(now, length), old = sum(before, length), d = sum(now, (x) => x.d), y = sum(now, (x) => x.y), b = sum(now, (x) => x.b);
+    const prev = days === 1 ? 'önceki güne' : 'önceki ' + days + ' güne', diff = ms - old;
+    const size = days > 31 ? 7 : 1, bars = [];
+    for (let t = a; t < z; t = addDays(t, size)) {
+      const end = Math.min(addDays(t, size), z);
+      bars.push({ t, ms: sum(within(t, end), length), name: size === 1 ? dateText(t) + ' ' + WEEK[new Date(t).getDay()] : dateText(t) + ' – ' + dateText(addDays(end, -1)) });
+    }
+    const max = Math.max(1, ...bars.map((x) => x.ms)), sel = bars.find((x) => x.t === bar);
+    const group = (list, key) => { const g = {}; list.forEach((x) => (g[x[key]] = g[x[key]] || []).push(x)); return Object.entries(g).sort((p, q) => sum(q[1], length) - sum(p[1], length)); };
+    const tries = questions.flatMap((q) => q.tries.map((t, i) => ({ q: q.id, at: t.at, again: i > 0 }))).filter((t) => t.at >= a && t.at < z);
+    const axis = days <= 7 ? bars.map((x) => ({ label: WEEK[new Date(x.t).getDay()] })) : [bars[0], bars[Math.floor((bars.length - 1) / 2)], bars[bars.length - 1]].map((x) => ({ label: dateText(x.t) }));
+    const isDate = (v) => /^\d{4}-\d\d-\d\d$/.test(v);
+    return {
+      ranges: [['day', 'Gün'], ['week', 'Hafta'], ['month', 'Ay'], ['custom', 'Özel']].map((r) => this.seg(range === r[0], r[1], () => this.setState({ range: r[0], bar: null, openSub: null }))),
+      custom: range === 'custom', from, to,
+      setFrom: (e) => { const v = e.target.value; if (isDate(v)) this.setState({ from: v, to: v > to ? v : to, bar: null }); },
+      setTo: (e) => { const v = e.target.value; if (isDate(v)) this.setState({ to: v, from: v < from ? v : from, bar: null }); },
+      has: now.length > 0, empty: !now.length, dur: span(ms),
+      durNote: !old ? 'çalışma süresi' : Math.abs(diff) < MIN ? 'çalışma süresi, ' + prev + ' göre aynı' : 'çalışma süresi, ' + prev + ' göre ' + span(Math.abs(diff)) + (diff > 0 ? ' fazla' : ' az'),
+      chart: days > 1, caption: sel ? sel.name + ': ' + span(sel.ms) : 'En yüksek ' + span(max) + '. Ayrıntı için bir sütuna dokun.',
+      bars: bars.map((x) => ({ on: x.t === bar, label: x.name + ', ' + span(x.ms), h: (x.ms ? Math.max(3, Math.round((100 * x.ms) / max)) : 0) + '%', color: !sel || x === sel ? '#12806A' : '#9CC7B9', pick: () => this.setState({ bar: x.t === bar ? null : x.t }) })),
+      axis, axisFlex: days <= 7 ? '1' : 'none', axisJust: 'space-between',
+      q: d + y + b, rate: rate(d, y), d, y, b,
+      subs: group(now, 's').map(([s, list]) => {
+        const sd = sum(list, (x) => x.d), sy = sum(list, (x) => x.y);
+        return {
+          name: SUBJECTS[s].name, rate: rate(sd, sy), w: (sd + sy ? Math.round((100 * sd) / (sd + sy)) : 0) + '%', line: span(sum(list, length)) + ' · ' + sum(list, total) + ' soru',
+          open: openSub === s, toggle: () => this.setState({ openSub: openSub === s ? null : s }),
+          topics: group(list, 't').map(([name, l]) => ({ name, line: sum(l, total) + ' soru · ' + rate(sum(l, (x) => x.d), sum(l, (x) => x.y)) }))
+        };
+      }),
+      arch: tries.length ? new Set(tries.map((t) => t.q)).size + ' farklı soru, ' + tries.length + ' deneme. Bunların ' + tries.filter((t) => t.again).length + ' tanesi tekrar çözüm. Arşiv, yukarıdaki soru sayısını artırmaz.' : 'Bu aralıkta arşiv denemesi yok.'
+    };
+  }
+  renderVals() {
+    const st = this.state, go = (screen) => () => this.setState({ screen, bar: null });
+    const root = document.documentElement.style, fs = st.big ? '130%' : '';
+    if (root.fontSize !== fs) root.fontSize = fs;
+    const today = st.sessions.filter((x) => x.start >= dayStart(Date.now()));
+    const p = st.pick;
+    const tab = (id, label, icon) => { const on = st.screen === id; return { label, icon, go: go(id), cur: on ? 'page' : undefined, fg: on ? '#12302B' : '#4A5D57', bg: on ? '#D3E1DA' : 'transparent' }; };
+    return {
+      is: { home: st.screen === 'home', live: st.screen === 'live', result: st.screen === 'result', saved: st.screen === 'saved', arch: st.screen === 'arch', q: st.screen === 'q', add: st.screen === 'add', report: st.screen === 'report', tabs: ['home', 'arch', 'report'].includes(st.screen) },
+      big: st.big, bigBg: st.big ? '#12302B' : '#D3E1DA', bigFg: st.big ? '#F1F6F3' : '#12302B', toggleBig: () => this.setState({ big: !st.big }),
+      sel: { sName: SUBJECTS[st.sel.s].name, t: st.sel.t },
+      today: {
+        empty: !today.length, dur: span(sum(today, length)), q: sum(today, total),
+        list: today.slice().sort((a, b) => b.start - a.start).map((x) => ({ name: SUBJECTS[x.s].name + ', ' + x.t, time: hhmm(x.start) + '–' + hhmm(x.end), dur: span(length(x)), q: total(x), open: () => this.edit(x) }))
+      },
+      start: () => this.start(), pause: () => this.stop('pause'), rest: () => this.stop('rest'), finish: () => this.finish(),
+      resume: () => this.setState((s) => ({ act: this.resumed(s.act, Date.now()) })),
+      openPickHome: () => this.openPick('home', st.sel), openPickLive: () => this.openPick('live', st.act), openPickAdd: () => this.openPick('add', st.add),
+      live: this.viewLive(), res: this.viewResult(), saved: this.viewSaved(), arch: this.viewArchive(), q: this.viewQuestion(), add: this.viewAdd(),
+      rep: st.screen === 'report' ? this.viewReport() : {},
+      goHome: go('home'), goReport: go('report'), goArch: go('arch'),
+      addFree: () => this.setState({ screen: 'add', add: { ...st.sel, r: 'y', diff: 'Orta', photo: false, session: null } }),
+      tabs: [tab('home', 'Çalış', 'M12 7v5.5l3.5 2M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17z'), tab('arch', 'Yanlışlarım', 'M6 3.5h12v17l-6-4.5-6 4.5zM9.7 7.7l4.6 4.6M14.3 7.7l-4.6 4.6'), tab('report', 'Rapor', 'M4 20.5h16M7 16.5v-5M12 16.5v-10M17 16.5v-7')],
+      toast: st.toast, undo: st.undo,
+      pick: p ? {
+        open: true, close: () => this.setState({ pick: null }), text: p.text, setText: (e) => this.setState({ pick: { ...p, text: e.target.value } }), addTopic: () => this.addTopic(),
+        subs: Object.keys(SUBJECTS).map((s) => this.chip(p.s === s, SUBJECTS[s].name, () => this.setState({ pick: { ...p, s, t: p.s === s ? p.t : this.topics(s)[0] } }))),
+        topics: this.topics(p.s).map((t) => this.chip(p.t === t, t, () => this.setState({ pick: { ...p, t } }))),
+        ok: () => this.okPick(), okLabel: p.from === 'live' ? 'Bu derse geç' : 'Seç'
+      } : { open: false }
+    };
+  }
+}
+</script>
+</body>
+</html>
