@@ -65,6 +65,8 @@ const styles = StyleSheet.create({
     gap: 14,
     padding: 12,
     borderRadius: layout.radius.card,
+    borderWidth: 1,
+    borderColor: colors.border,
     backgroundColor: colors.card,
   },
   pressed: {

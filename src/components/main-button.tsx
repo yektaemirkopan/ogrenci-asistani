@@ -28,7 +28,7 @@ const styles = StyleSheet.create({
   button: {
     minHeight: layout.mainButtonHeight,
     borderRadius: layout.radius.button,
-    backgroundColor: colors.primary,
+    backgroundColor: colors.brand,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 16,

@@ -14,9 +14,9 @@ A free, ad-free and open source study tracker and question archive for students 
 - **Report:** Study time, success rate and subjects by day, week, month or a range you choose.
 - Turkish and English, following your phone's language.
 
-Screens from the design draft, in Turkish (the records in them are examples):
+Design of the Study screen, in Turkish (the records in it are examples):
 
-<img src="docs/taslak/01-calis.png" width="220" alt="Draft of the Study screen"> <img src="docs/taslak/08-yanlislarim.png" width="220" alt="Draft of the Mistakes screen"> <img src="docs/taslak/10-rapor.png" width="220" alt="Draft of the Report screen">
+<img src="docs/yeni-arayuz/calisma.png" width="260" alt="Design of the Study screen">
 
 ## Your data
 

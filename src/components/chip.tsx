@@ -34,7 +34,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.unselected,
   },
   selected: {
-    backgroundColor: colors.primary,
+    backgroundColor: colors.brand,
   },
   label: {
     ...text.body,

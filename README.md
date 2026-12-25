@@ -8,15 +8,15 @@ Lise ve üstü öğrenciler (13+) için ücretsiz, reklamsız ve açık kaynakl�
 
 ## Neler yapıyor?
 
-- **Çalış:** Kendi derslerini ve konularını eklersin. Oturumda duraklatma, mola ve ders değiştirme var. Uygulama kapansa da süre kaybolmaz.
+- **Çalışma:** Kendi derslerini ve konularını eklersin. Oturumda duraklatma, mola ve ders değiştirme var. Uygulama kapansa da süre kaybolmaz.
 - **Sonuç:** Soru sayısını, doğruyu ve yanlışı girersin, boş kendiliğinden hesaplanır. Saatleri ve sonucu sonradan düzeltebilirsin.
-- **Yanlışlarım:** Yanlış ya da boş bıraktığın soruların fotoğrafını arşivler, tekrar çözdükçe yeni deneme eklersin.
+- **Hatalar:** Yanlış ya da boş bıraktığın soruların fotoğrafını arşivler, tekrar çözdükçe yeni deneme eklersin.
 - **Rapor:** Günlük, haftalık, aylık ya da seçtiğin aralıkta süre, başarı oranı ve ders dağılımı.
 - Türkçe ve İngilizce. Uygulama telefonunun diline göre açılır.
 
-Tasarım taslağından ekranlar (içindeki kayıtlar örnektir):
+Çalışma ekranının tasarımı (içindeki kayıtlar örnektir):
 
-<img src="docs/taslak/01-calis.png" width="220" alt="Çalış ekranı taslağı"> <img src="docs/taslak/08-yanlislarim.png" width="220" alt="Yanlışlarım ekranı taslağı"> <img src="docs/taslak/10-rapor.png" width="220" alt="Rapor ekranı taslağı">
+<img src="docs/yeni-arayuz/calisma.png" width="260" alt="Çalışma ekranı tasarımı">
 
 ## Verilerin
 

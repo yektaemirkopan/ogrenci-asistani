@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { Icon } from '@/components/icon';
+import { SubjectIcon } from '@/components/icon-box';
 import { useStrings } from '@/i18n';
 import type { ReportSubject } from '@/lib/report';
 import { formatDuration } from '@/lib/time';
@@ -21,6 +23,7 @@ export function SubjectReport({ subject }: { subject: ReportSubject }) {
         onPress={() => setOpen(!open)}
         accessibilityRole="button"
         accessibilityState={{ expanded: open }}
+        accessibilityHint={open ? s.report.hideTopics : s.report.showTopics}
         accessibilityLabel={[
           subject.name,
           formatDuration(subject.durationMs, s.units),
@@ -30,18 +33,19 @@ export function SubjectReport({ subject }: { subject: ReportSubject }) {
           .filter(Boolean)
           .join(', ')}
         style={styles.summary}>
-        <View style={styles.line}>
-          <Text style={[styles.strong, styles.name]}>{subject.name}</Text>
+        <View style={styles.top}>
+          <SubjectIcon name={subject.name} />
+          <View style={styles.names}>
+            <Text style={styles.strong}>{subject.name}</Text>
+            <Text style={styles.small}>
+              {formatDuration(subject.durationMs, s.units)} · {amount(subject.questionCount)}
+            </Text>
+          </View>
           <Text style={styles.strong}>{percent(subject.rate)}</Text>
+          <Icon name={open ? 'up' : 'down'} color={colors.textSecondary} size={20} />
         </View>
         <View style={styles.track}>
           <View style={[styles.fill, { width: `${subject.rate ?? 0}%` }]} />
-        </View>
-        <View style={styles.line}>
-          <Text style={[styles.small, styles.name]}>
-            {formatDuration(subject.durationMs, s.units)} · {amount(subject.questionCount)}
-          </Text>
-          <Text style={styles.toggle}>{open ? s.report.hideTopics : s.report.showTopics}</Text>
         </View>
       </Pressable>
       {open ? (
@@ -65,6 +69,8 @@ export function SubjectReport({ subject }: { subject: ReportSubject }) {
 const styles = StyleSheet.create({
   card: {
     borderRadius: layout.radius.card,
+    borderWidth: 1,
+    borderColor: colors.border,
     backgroundColor: colors.card,
   },
   summary: {
@@ -73,10 +79,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     gap: 8,
   },
-  line: {
+  top: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    alignItems: 'center',
     gap: 12,
+  },
+  names: {
+    flex: 1,
   },
   name: {
     flexShrink: 1,
@@ -88,10 +97,6 @@ const styles = StyleSheet.create({
   small: {
     ...text.small,
     color: colors.textSecondary,
-  },
-  toggle: {
-    ...text.smallStrong,
-    color: colors.correct,
   },
   track: {
     height: 8,

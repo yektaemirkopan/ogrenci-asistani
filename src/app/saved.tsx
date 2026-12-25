@@ -145,6 +145,8 @@ const styles = StyleSheet.create({
     color: colors.primary,
   },
   card: {
+    borderWidth: 1,
+    borderColor: colors.border,
     backgroundColor: colors.card,
     borderRadius: 20,
     paddingVertical: 6,
@@ -173,7 +175,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 8,
     borderRadius: 16,
-    backgroundColor: colors.primary,
+    backgroundColor: colors.brand,
   },
   archiveLabel: {
     ...text.bodyStrong,

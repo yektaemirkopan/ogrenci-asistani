@@ -17,7 +17,7 @@ export type ArchiveFilter = {
 };
 
 /** Ignores case and accents, so "turkce" finds "Türkçe" and "TRİGO" finds "Trigonometri". */
-const searchKey = (s: string) =>
+export const searchKey = (s: string) =>
   s
     .replace(/[İIı]/g, 'i')
     .toLowerCase()

@@ -5,6 +5,7 @@ import { useStrings } from '@/i18n';
 import type { ReportBar } from '@/lib/report';
 import { formatDuration } from '@/lib/time';
 import { colors } from '@/theme/colors';
+import { layout } from '@/theme/layout';
 import { text } from '@/theme/typography';
 
 import { barName, shortDate, weekday } from './date-text';
@@ -66,7 +67,12 @@ export function TimeChart({ bars }: { bars: ReportBar[] }) {
 
 const styles = StyleSheet.create({
   chart: {
-    gap: 6,
+    gap: 8,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: layout.radius.card,
+    backgroundColor: colors.card,
   },
   caption: {
     ...text.small,

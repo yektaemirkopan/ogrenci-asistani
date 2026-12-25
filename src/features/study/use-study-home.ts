@@ -5,14 +5,17 @@ import { AppState } from 'react-native';
 
 import { loadStudyHome, type StudyHome } from '@/db/study';
 
+/** `now` is when it was loaded, for today's date. */
+type LoadedHome = StudyHome & { now: number };
+
 /**
  * Data for the Study tab. `home` is null until the first load finishes.
  * Reloads when the tab opens and when the app comes back to the front, so
  * "Today" is right after midnight too. Call `reload` after a change.
  */
-export function useStudyHome(): { home: StudyHome | null; reload: () => Promise<void> } {
+export function useStudyHome(): { home: LoadedHome | null; reload: () => Promise<void> } {
   const db = useSQLiteContext();
-  const [home, setHome] = useState<StudyHome | null>(null);
+  const [home, setHome] = useState<LoadedHome | null>(null);
   const [error, setError] = useState<unknown>(null);
   const latest = useRef(0);
 
@@ -20,8 +23,9 @@ export function useStudyHome(): { home: StudyHome | null; reload: () => Promise<
     // Only the newest request may update the screen.
     const request = ++latest.current;
     try {
-      const result = await loadStudyHome(db, Date.now());
-      if (request === latest.current) setHome(result);
+      const now = Date.now();
+      const result = await loadStudyHome(db, now);
+      if (request === latest.current) setHome({ ...result, now });
     } catch (reason) {
       if (request === latest.current) setError(reason);
     }

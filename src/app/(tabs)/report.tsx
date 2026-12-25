@@ -4,6 +4,8 @@ import { useCallback, useState } from 'react';
 import { AppState, FlatList, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { HeroCard } from '@/components/hero-card';
+import { DatePill, PageHeader } from '@/components/page-header';
 import { Segmented } from '@/components/segmented';
 import { loadArchiveSummary, loadReportSessions, type ArchiveSummary, type SessionSummary } from '@/db/report';
 import { DateField } from '@/features/report/date-field';
@@ -26,7 +28,7 @@ import {
 import { formatDuration } from '@/lib/time';
 import { colors } from '@/theme/colors';
 import { layout } from '@/theme/layout';
-import { fonts, text } from '@/theme/typography';
+import { text } from '@/theme/typography';
 
 type Loaded = {
   now: number;
@@ -36,9 +38,9 @@ type Loaded = {
   archive: ArchiveSummary;
 };
 
-/** "çalışma süresi, önceki 7 güne göre 1 sa 53 dk fazla" */
-function comparison(s: Strings, { durationMs, previousMs }: Report, days: number): string {
-  if (previousMs === 0) return s.report.studyTime;
+/** "Önceki 7 güne göre 1 sa 53 dk fazla", or the number of sessions when there is nothing to compare. */
+function comparison(s: Strings, { durationMs, previousMs }: Report, days: number, sessions: number): string {
+  if (previousMs === 0) return s.study.completed(sessions);
   const difference = durationMs - previousMs;
   if (Math.abs(difference) < 60_000) return s.report.same(days);
   const amount = formatDuration(Math.abs(difference), s.units);
@@ -85,11 +87,16 @@ export default function ReportScreen() {
 
   if (error !== null) throw error;
 
+  const rangeLabel = (range: DayRange) => {
+    const last = shortDate(s.locale, addDays(range.end, -1));
+    return range.days === 1 ? last : `${shortDate(s.locale, range.start)} – ${last}`;
+  };
+
   const header = (
     <View style={styles.header}>
-      <Text style={styles.title} accessibilityRole="header">
-        {s.report.title}
-      </Text>
+      <PageHeader eyebrow={s.report.eyebrow} title={s.report.title}>
+        {data ? <DatePill label={rangeLabel(data.range)} /> : null}
+      </PageHeader>
       <Segmented
         options={[
           { value: 'day', label: s.report.day },
@@ -119,10 +126,12 @@ export default function ReportScreen() {
 
       {data && data.sessions.length > 0 ? (
         <>
-          <View accessible>
-            <Text style={styles.total}>{formatDuration(data.report.durationMs, s.units)}</Text>
-            <Text style={styles.muted}>{comparison(s, data.report, data.range.days)}</Text>
-          </View>
+          <HeroCard
+            label={s.report.studyTime}
+            value={formatDuration(data.report.durationMs, s.units)}
+            note={comparison(s, data.report, data.range.days, data.sessions.length)}
+            art="report"
+          />
           {data.range.days > 1 ? <TimeChart key={data.range.start} bars={data.report.bars} /> : null}
           <ResultCard report={data.report} />
           <View style={styles.section}>
@@ -165,9 +174,11 @@ export default function ReportScreen() {
         data={data?.sessions ?? []}
         keyExtractor={(x) => x.id}
         ListHeaderComponent={header}
-        renderItem={({ item }) => (
+        renderItem={({ item, index }) => (
           <SessionRow
             session={item}
+            first={index === 0}
+            last={index === (data?.sessions.length ?? 0) - 1}
             date={data && data.range.days > 1 ? shortDate(s.locale, item.startedAt) : undefined}
             onPress={() => router.push({ pathname: '/result', params: { sessionId: item.id } })}
           />
@@ -186,25 +197,15 @@ const styles = StyleSheet.create({
   content: {
     padding: layout.screenPadding,
     paddingBottom: 28,
-    gap: 12,
   },
   header: {
     gap: 20,
-  },
-  title: {
-    ...text.title,
-    color: colors.primary,
+    marginBottom: 12,
   },
   dates: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 12,
-  },
-  total: {
-    fontFamily: fonts.headingBold,
-    fontSize: 40,
-    lineHeight: 48,
-    color: colors.primary,
   },
   muted: {
     ...text.body,

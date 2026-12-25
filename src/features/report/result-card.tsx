@@ -52,6 +52,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     gap: 14,
     borderRadius: 20,
+    borderWidth: 1,
+    borderColor: colors.border,
     backgroundColor: colors.card,
   },
   figures: {

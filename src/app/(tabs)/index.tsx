@@ -4,11 +4,13 @@ import { useSQLiteContext, type SQLiteDatabase } from 'expo-sqlite';
 import { useEffect, useRef, useState } from 'react';
 import { Alert, StyleSheet, Text, View } from 'react-native';
 
+import { HeroCard } from '@/components/hero-card';
+import { DatePill, PageHeader } from '@/components/page-header';
 import { Screen } from '@/components/screen';
 import { startSession } from '@/db/live-session';
 import { saveLastTopicId } from '@/db/study';
+import { NewSession } from '@/features/study/new-session';
 import { SessionRow } from '@/features/study/session-row';
-import { SubjectCard } from '@/features/study/subject-card';
 import { useStudyHome } from '@/features/study/use-study-home';
 import { TopicPicker } from '@/features/topics/topic-picker';
 import { useStrings } from '@/i18n';
@@ -61,37 +63,51 @@ export default function StudyScreen() {
 
   const { selection, todaySessions } = home;
   const totals = summarizeSessions(todaySessions);
+  const count = todaySessions.length;
+  const today = new Intl.DateTimeFormat(s.locale, { day: 'numeric', month: 'long' }).format(home.now);
 
   return (
     <Screen>
-      <Text style={styles.title} accessibilityRole="header">
-        {s.study.title}
-      </Text>
+      <PageHeader eyebrow={s.study.eyebrow} title={s.study.today}>
+        <DatePill label={today} />
+      </PageHeader>
 
-      <SubjectCard selection={selection} onChange={() => setPicking(true)} onStart={start} />
+      <HeroCard
+        label={s.study.todayTotal}
+        value={formatDuration(totals.durationMs, s.units)}
+        note={count > 0 ? s.study.completed(count) : s.study.noneCompleted}
+        done={count > 0}
+        art="clock"
+      />
+
+      <NewSession selection={selection} onChange={() => setPicking(true)} onStart={start} />
 
       <View style={styles.today}>
         <View style={styles.todayHeader}>
           <Text style={styles.sectionTitle} accessibilityRole="header">
-            {s.study.today}
+            {s.study.todaySessions}
           </Text>
-          {todaySessions.length > 0 ? (
+          {count > 0 ? (
             <Text style={styles.summary}>
-              {s.study.todaySummary(formatDuration(totals.durationMs, s.units), totals.questionCount)}
+              {totals.questionCount > 0 ? s.study.questionCount(totals.questionCount) : s.study.sessionCount(count)}
             </Text>
           ) : null}
         </View>
 
-        {todaySessions.length === 0 ? (
+        {count === 0 ? (
           <Text style={styles.empty}>{s.study.emptyToday}</Text>
         ) : (
-          todaySessions.map((session) => (
-            <SessionRow
-              key={session.id}
-              session={session}
-              onPress={() => router.push({ pathname: '/result', params: { sessionId: session.id } })}
-            />
-          ))
+          <View>
+            {todaySessions.map((session, i) => (
+              <SessionRow
+                key={session.id}
+                session={session}
+                first={i === 0}
+                last={i === count - 1}
+                onPress={() => router.push({ pathname: '/result', params: { sessionId: session.id } })}
+              />
+            ))}
+          </View>
         )}
       </View>
 
@@ -107,17 +123,13 @@ export default function StudyScreen() {
 }
 
 const styles = StyleSheet.create({
-  title: {
-    ...text.title,
-    color: colors.primary,
-  },
   today: {
     gap: 12,
   },
   todayHeader: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    alignItems: 'baseline',
+    alignItems: 'center',
     justifyContent: 'space-between',
     columnGap: 12,
     rowGap: 4,
@@ -127,8 +139,13 @@ const styles = StyleSheet.create({
     color: colors.primary,
   },
   summary: {
-    ...text.body,
-    color: colors.textSecondary,
+    ...text.smallStrong,
+    overflow: 'hidden',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 10,
+    backgroundColor: colors.brandSoft,
+    color: colors.primary,
   },
   empty: {
     ...text.body,

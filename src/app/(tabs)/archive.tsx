@@ -5,6 +5,9 @@ import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-na
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Chip } from '@/components/chip';
+import { HeroCard } from '@/components/hero-card';
+import { Icon } from '@/components/icon';
+import { PageHeader } from '@/components/page-header';
 import { Segmented } from '@/components/segmented';
 import { loadQuestions, type ArchivedQuestion } from '@/db/questions';
 import { QuestionRow } from '@/features/archive/question-row';
@@ -45,6 +48,7 @@ export default function ArchiveScreen() {
 
   const questions = data?.questions ?? [];
   const subjects = [...new Set(questions.map((q) => q.subjectName))].sort((a, b) => a.localeCompare(b, s.locale));
+  const total = filterArchive(questions, { query: '', state: 'all', subject: null }).counts;
   const { list, counts } = filterArchive(questions, { query, state, subject });
 
   return (
@@ -64,19 +68,24 @@ export default function ArchiveScreen() {
         contentContainerStyle={styles.content}
         ListHeaderComponent={
           <View style={styles.top}>
-            <View style={styles.header}>
-              <Text style={styles.title} accessibilityRole="header">
-                {s.archive.title}
-              </Text>
+            <PageHeader eyebrow={s.archive.eyebrow} title={s.archive.title}>
               <Pressable
                 onPress={() => router.push('/add-question')}
                 accessibilityRole="button"
                 style={({ pressed }) => [styles.add, pressed && styles.pressed]}>
+                <Icon name="plus" color={colors.textOnBrand} size={18} />
                 <Text style={styles.addLabel}>{s.archive.add}</Text>
               </Pressable>
-            </View>
+            </PageHeader>
             {questions.length > 0 ? (
               <>
+                <HeroCard
+                  label={s.archive.toRetry}
+                  value={s.study.questionCount(total.pending)}
+                  note={s.archive.solvedOf(total.solved, total.all)}
+                  done={total.solved > 0}
+                  art="jar"
+                />
                 <TextInput
                   value={query}
                   onChangeText={setQuery}
@@ -144,28 +153,19 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: 8,
   },
-  header: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 12,
-  },
-  title: {
-    ...text.title,
-    color: colors.primary,
-  },
   add: {
     minHeight: layout.minTouch,
-    justifyContent: 'center',
-    paddingHorizontal: 16,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 14,
     paddingVertical: 8,
-    borderRadius: 22,
-    backgroundColor: colors.primary,
+    borderRadius: 12,
+    backgroundColor: colors.brand,
   },
   addLabel: {
     ...text.bodyStrong,
-    color: colors.textOnPrimary,
+    color: colors.textOnBrand,
   },
   empty: {
     ...text.body,

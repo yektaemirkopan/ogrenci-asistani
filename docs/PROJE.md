@@ -24,6 +24,7 @@
 - Yanlışlarım tamamlandı: arama, filtre, soru ayrıntısı, tekrar deneme, geri alma. Sonuç ekranına oturum silme eklendi (25 Aralık). Arşivden soru silme yok.
 - Rapor yapıldı: aralıklar, süre grafiği, sonuçlar, dersler, arşiv özeti, oturum listesi (25 Aralık). İlker telefonunda sorunsuz denedi.
 - README (TR + EN) ve MIT lisansı eklendi (25 Aralık).
+- Üç sekme İlker'in yeni tasarımına göre yenilendi (25 Aralık). Telefonda henüz denenmedi. Oturum ekranı eski koyu görünümünde.
 
 **Yapılmadı**
 - Uygulama simgesi hâlâ Expo şablonunun simgesi.
@@ -109,7 +110,7 @@ Canlı taslak: https://claude.ai/artifact/RdKh5c59SZ89MF3t8MPhC3 (yalnız İlker
 
 ### Ana menü
 
-Altta üç sekme: **Çalış**, **Yanlışlarım**, **Rapor**. Oturum, sonuç girişi, kaydedildi, soru ayrıntısı ve soru ekleme ekranlarında sekmeler gizlenir.
+Altta üç sekme: **Çalışma**, **Hatalar**, **Rapor**. Oturum, sonuç girişi, kaydedildi, soru ayrıntısı ve soru ekleme ekranlarında sekmeler gizlenir.
 
 ### Çalış (`01-calis.png`)
 
@@ -142,7 +143,7 @@ Kayıt özeti. Yanlış veya boş varsa arşive soru ekleme önerilir. Raporu g�
 
 Fotoğraf, ders ve konu, sonuç (yanlış veya boş), zorluk. Oturumdan gelindiyse toplamın değişmeyeceği yazılır. Fotoğraf uygulamanın kendi klasörüne kopyalanır.
 
-### Yanlışlarım (`08-yanlislarim.png`, `09-soru.png`)
+### Hatalar (`08-yanlislarim.png`, `09-soru.png`)
 
 - Arama (ders, konu, numara) ve ders filtresi. Soru metninde arama OCR ile 0.2'de.
 - Bekleyen, Çözülen, Tümü. Bekleyen = son denemesi doğru olmayan soru. (Öneri)
@@ -158,20 +159,24 @@ Fotoğraf, ders ve konu, sonuç (yanlış veya boş), zorluk. Oturumdan gelindiy
 
 ## 5. Görünüm
 
+Yeni görünüm İlker'in `docs/yeni-arayuz/calisma.png` tasarımına göre yapıldı (Karar, 25 Aralık). Üç sekme bu tasarıma uyar. `docs/taslak/` ekranların ne yaptığını gösterir, renk ve yerleşimde yeni tasarım geçerlidir.
+
 | Kullanım | Renk |
 |---|---|
-| Zemin | `#E9F0EC` |
-| Kart | `#FBFDFB` |
-| Koyu zemin, ana düğme, ana yazı | `#12302B` |
+| Zemin | `#FBFDFB` |
+| Kart | `#FFFFFF`, çevresinde `#DCE8E2` çizgi |
+| Özet kartı, ana düğme, seçili düğme | `#12806A`, üstünde beyaz yazı |
+| Simge kutusu, tarih, seçili sekme | `#E4F2EC` |
+| Ana yazı, oturum ekranının koyu zemini | `#12302B` |
 | Oturum ekranı ikinci düğme | `#1F473F` |
 | İkincil yazı | `#3F524D`, küçük yazıda `#4A5D57` |
-| Seçilmemiş düğme | `#D3E1DA` |
-| Başlat ve etkin oturum | `#E8A33D`, üstünde yazı `#1E1A10` |
+| Seçilmemiş düğme | `#E1EDE7` |
+| Etkin oturum | `#E8A33D`, üstünde yazı `#1E1A10` |
 | Doğru | `#12806A` |
 | Yanlış | grafikte `#D9622B`, beyaz yazılı düğmede `#C2501C` |
 | Boş | grafikte `#7F928B`, beyaz yazılı düğmede `#5F726B` |
 
-Başlık ve sayılar Space Grotesk, metin Inter. Kart köşesi 16-24, ana düğme yüksekliği 60. Sürenin rakamları eşit genişlikte olmalı, yoksa sayarken titrer.
+Bütün yazılar Inter. Bilinen derslerin (Matematik, Fizik gibi) kendi simgesi var, diğerleri kitap simgesi alır (`src/lib/subject-look.ts`). Sürenin rakamları eşit genişlikte olmalı, yoksa sayarken titrer.
 
 Taslaktaki "Aa" düğmesi büyük yazıyı denemek içindi. Uygulamada telefonun kendi yazı boyutu ayarına uymak yeterli.
 

@@ -46,6 +46,8 @@ describe('loadStudyHome', () => {
       {
         id: 's1',
         title: 'Matematik, Fonksiyonlar',
+        subjectName: 'Matematik',
+        topicName: 'Fonksiyonlar',
         startedAt: at(17),
         endedAt: at(18),
         durationMs: 50 * MIN,

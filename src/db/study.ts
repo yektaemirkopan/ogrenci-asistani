@@ -14,6 +14,8 @@ export type TodaySession = {
   id: string;
   /** "Matematik, Fonksiyonlar" */
   title: string;
+  subjectName: string;
+  topicName: string | null;
   startedAt: number;
   endedAt: number;
   durationMs: number;
@@ -56,9 +58,11 @@ export async function loadStudyHome(db: Db, now: number): Promise<StudyHome> {
   return {
     selection: await loadLastSelection(db),
     hasLiveSession: live !== null,
-    todaySessions: sessions.map(({ id, title, startedAt, endedAt, durationMs, questionCount }) => ({
+    todaySessions: sessions.map(({ id, title, subjectName, topicName, startedAt, endedAt, durationMs, questionCount }) => ({
       id,
       title,
+      subjectName,
+      topicName,
       startedAt,
       endedAt,
       durationMs,
