@@ -25,12 +25,13 @@
 - Rapor yapıldı: aralıklar, süre grafiği, sonuçlar, dersler, arşiv özeti, oturum listesi (25 Aralık). İlker telefonunda sorunsuz denedi.
 - README (TR + EN) ve MIT lisansı eklendi (25 Aralık).
 - Üç sekme İlker'in yeni tasarımına göre yenilendi (25 Aralık). Oturum ekranı da aynı görünüme uyarlandı.
+- Uygulama simgesi ve açılış ekranı eklendi: yeşil zeminde açık kitap ve saat, kaynağı `docs/yeni-arayuz/simge.svg` (Karar, 25 Aralık). Gerçek telefonda ancak kurulum dosyasıyla görülebilir, henüz denenmedi.
 
 **Yapılmadı**
-- Uygulama simgesi ve açılış ekranı eklendi: yeşil zeminde açık kitap ve saat, kaynağı `docs/yeni-arayuz/simge.svg` (Karar, 25 Aralık). Gerçek telefonda ancak kurulum dosyasıyla görülebilir, henüz denenmedi.
+- Hesap ve bulut senkronu: tasarımı yazıldı (`docs/superpowers/specs/2026-12-25-cloud-sync-design.md`), İlker'in onayını bekliyor. Kod yok.
 - Taslak gerçek bir telefonda denenmedi, öğrencilere de henüz gösterildiği bilinmiyor.
 
-**Sıradaki iş:** Büyük yazı, ekran okuyucu ve eski Android telefon denemesi. Sonra e-posta kaydı ve bulut senkronu için hizmet seçimi (8. bölüm). Ayrıntı 6. bölümde.
+**Sıradaki iş:** Büyük yazı, ekran okuyucu ve eski Android telefon denemesi. Tasarım onaylanınca bulut senkronunun telefon hazırlığı. Ayrıntı 6. bölümde.
 
 **Kod yapısı (öneri):** Sekmeler `src/app/(tabs)/` içinde, JavaScript sekmeleriyle (`Tabs`). Oturum, sonuç ve soru ekranları sekmelerin üstüne kök Stack'e eklenir, böylece sekme çubuğu gizlenir. Dil dosyaları `src/i18n/`, tema `src/theme/`, veritabanı geçişleri ve sorguları `src/db/`, saf hesaplar ve testleri `src/lib/`.
 
@@ -230,7 +231,7 @@ Taslaktaki "Aa" düğmesi büyük yazıyı denemek içindi. Uygulamada telefonun
 ## 8. Açık konular
 
 - Başarı oranı formülü ve 4. bölümdeki öneriler İlker'in son onayını bekliyor. Taslağı 3-5 öğrenciye gösterip "20 soru çözdün, 3 yanlışın var, kaydet" denecek ve takıldıkları yer not edilecek.
-- Bulut, e-posta doğrulama ve senkron için hangi hizmetin kullanılacağı seçilmedi.
+- Bulut hizmeti Supabase, bölge Frankfurt, hesap isteğe bağlı (Karar, 25 Aralık). Açık kalanlar tasarım belgesinde: yayımlanabilir anahtar kuralı, e-posta hizmeti, yedek.
 - KVKK: aydınlatma metni, silme hakkı, saklama süresi, sunucunun ülkesi, 18 yaş altı için ebeveyn izni. E-posta kaydı yayına çıkmadan çözülmeli.
 - Telefonun kendi yedeği (iCloud, Google) uygulama klasörünü ve soru fotoğraflarını da kapsayabilir. "Görseller yalnız cihazda kalır" kuralı için mağaza sürümünden önce karar verilmeli.
 - Soru kesme ve OCR ayrıntıları (0.2).
