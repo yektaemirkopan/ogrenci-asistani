@@ -106,3 +106,58 @@ export async function loadQuestions(db: Db): Promise<ArchivedQuestion[]> {
     })
     .sort((a, b) => b.lastAttemptAt - a.lastAttemptAt);
 }
+
+export type Attempt = { id: string; result: AttemptResult; at: number };
+
+export type QuestionDetail = Omit<ArchivedQuestion, 'attempts' | 'lastAttemptAt'> & {
+  difficulty: Difficulty | null;
+  /** Oldest first. */
+  attempts: Attempt[];
+};
+
+/** One question with every attempt. Null when it does not exist. */
+export async function loadQuestion(db: Db, id: string): Promise<QuestionDetail | null> {
+  const row = await db.getFirstAsync<{
+    code: string;
+    imagePath: string | null;
+    difficulty: Difficulty | null;
+    topicId: string | null;
+  }>(
+    `SELECT code, image_uri AS imagePath, difficulty,
+       (SELECT topic_id FROM question_topics t
+        WHERE t.question_id = questions.id AND t.deleted_at IS NULL ORDER BY t.rowid LIMIT 1) AS topicId
+     FROM questions WHERE id = ? AND deleted_at IS NULL`,
+    [id],
+  );
+  if (row === null) return null;
+
+  const path = row.topicId ? topicPath(await loadTopicNodes(db), row.topicId) : null;
+  return {
+    id,
+    code: row.code,
+    imagePath: row.imagePath,
+    difficulty: row.difficulty,
+    subjectName: path?.subjectName ?? '',
+    topicName: path?.topicName ?? null,
+    attempts: await db.getAllAsync<Attempt>(
+      `SELECT id, result, attempted_at AS at FROM attempts
+       WHERE question_id = ? AND deleted_at IS NULL ORDER BY attempted_at, rowid`,
+      [id],
+    ),
+  };
+}
+
+/** Trying a question again is always a new record; earlier attempts stay. */
+export async function addAttempt(
+  db: Db,
+  a: { id: string; questionId: string; result: AttemptResult; now: number },
+): Promise<void> {
+  await db.runAsync(
+    'INSERT INTO attempts (id, question_id, attempted_at, result, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)',
+    [a.id, a.questionId, a.now, a.result, a.now, a.now],
+  );
+}
+
+export async function undoAttempt(db: Db, a: { id: string; now: number }): Promise<void> {
+  await db.runAsync('UPDATE attempts SET deleted_at = ?, updated_at = ? WHERE id = ?', [a.now, a.now, a.id]);
+}

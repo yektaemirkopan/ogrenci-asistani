@@ -25,6 +25,7 @@ type Props = {
   back: { label: string; onPress: () => void } | null;
   saveLabel: string;
   onSave: (times: FinishedTimes, result: SessionResult) => void;
+  onDelete: () => void;
 };
 
 const startingInput = (result: SessionResult | null): ResultInput =>
@@ -33,7 +34,7 @@ const startingInput = (result: SessionResult | null): ResultInput =>
     : { total: '', correct: '', wrong: '' };
 
 /** Question counts and corrected times of one session. */
-export function ResultForm({ session, step, back, saveLabel, onSave }: Props) {
+export function ResultForm({ session, step, back, saveLabel, onSave, onDelete }: Props) {
   const s = useStrings();
   const [input, setInput] = useState(() => startingInput(session.result));
   const [editingTime, setEditingTime] = useState(false);
@@ -153,6 +154,9 @@ export function ResultForm({ session, step, back, saveLabel, onSave }: Props) {
                 if (times) onSave(times, result);
               }}
             />
+            <Pressable onPress={onDelete} accessibilityRole="button" style={styles.delete}>
+              <Text style={styles.deleteLabel}>{s.result.delete}</Text>
+            </Pressable>
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -283,5 +287,15 @@ const styles = StyleSheet.create({
   },
   save: {
     marginTop: 'auto',
+    gap: 8,
+  },
+  delete: {
+    minHeight: 48,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  deleteLabel: {
+    ...text.bodyStrong,
+    color: colors.errorText,
   },
 });

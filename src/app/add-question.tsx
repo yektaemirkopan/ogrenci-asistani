@@ -11,8 +11,9 @@ import { MainButton } from '@/components/main-button';
 import { addQuestion, type AttemptResult, type Difficulty } from '@/db/questions';
 import { loadSessionResult, type FinishedSession } from '@/db/results';
 import { loadLastSelection, loadSelection, type StudySelection } from '@/db/study';
+import { FullPhoto } from '@/features/archive/full-photo';
 import { deletePhoto, savePhoto } from '@/features/archive/question-images';
-import { CameraIcon, QuestionPhoto } from '@/features/archive/question-photo';
+import { CameraIcon } from '@/features/archive/question-photo';
 import { usePhotoPicker } from '@/features/archive/use-photo-picker';
 import { TopicPicker } from '@/features/topics/topic-picker';
 import { useStrings } from '@/i18n';
@@ -85,7 +86,7 @@ export default function AddQuestionScreen() {
         </Text>
 
         {photo.uri ? (
-          <QuestionPhoto uri={photo.uri} fit="contain" style={styles.preview} />
+          <FullPhoto uri={photo.uri} style={styles.preview} />
         ) : (
           <Pressable
             onPress={photo.takePhoto}

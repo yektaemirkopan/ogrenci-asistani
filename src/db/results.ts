@@ -78,3 +78,8 @@ export async function saveResult(
     [s.startedAt, s.endedAt, s.result.correct, s.result.wrong, s.result.blank, s.now, s.sessionId],
   );
 }
+
+/** Marks the session as deleted. Questions archived from it stay in the archive. */
+export async function deleteSession(db: Db, s: { sessionId: string; now: number }): Promise<void> {
+  await db.runAsync('UPDATE sessions SET deleted_at = ?, updated_at = ? WHERE id = ?', [s.now, s.now, s.sessionId]);
+}

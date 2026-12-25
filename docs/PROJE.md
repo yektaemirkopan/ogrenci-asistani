@@ -20,13 +20,14 @@
 - Ders ve konu seçimi, ekleme yapıldı (25 Aralık). Ad değiştirme, silme ve birleştirme yok.
 - Oturum ekranı yapıldı: süre, duraklatma, mola, ders değiştirme, uygulama kapanınca kurtarma (25 Aralık). İlker telefonunda sorunsuz denedi.
 - Sonuç girişi, saat düzeltme ve kaydedildi ekranı yapıldı (25 Aralık). Kaydedildi ekranında "Raporu gör" henüz yok.
-- Arşive soru ekleme (kamera ve galeri) ve Yanlışlarım listesi yapıldı (25 Aralık). Telefonda henüz denenmedi.
+- Arşive soru ekleme (kamera ve galeri) ve Yanlışlarım listesi yapıldı (25 Aralık).
+- Yanlışlarım tamamlandı: arama, filtre, soru ayrıntısı, tekrar deneme, geri alma. Sonuç ekranına oturum silme eklendi (25 Aralık). Telefonda henüz denenmedi. Arşivden soru silme yok.
 
 **Yapılmadı**
 - README (şu an Expo şablonunun README'si duruyor) ve lisans dosyası yok.
 - Taslak gerçek bir telefonda denenmedi, öğrencilere de henüz gösterildiği bilinmiyor.
 
-**Sıradaki iş:** Yanlışlarım: arama, filtre, soru ayrıntısı, tekrar deneme. Ayrıntı 6. bölümde.
+**Sıradaki iş:** Raporlar ve grafik. Ayrıntı 6. bölümde.
 
 **Kod yapısı (öneri):** Sekmeler `src/app/(tabs)/` içinde, JavaScript sekmeleriyle (`Tabs`). Oturum, sonuç ve soru ekranları sekmelerin üstüne kök Stack'e eklenir, böylece sekme çubuğu gizlenir. Dil dosyaları `src/i18n/`, tema `src/theme/`, veritabanı geçişleri ve sorguları `src/db/`, saf hesaplar ve testleri `src/lib/`.
 
@@ -129,6 +130,7 @@ Altta üç sekme: **Çalış**, **Yanlışlarım**, **Rapor**. Oturum, sonuç gi
 - Bitir'e basılınca oturum hemen kapanmış olarak yazılır. Uygulama sonuç girilmeden kapanırsa kayıt "Sonuç girilmedi" olarak kalır ve listeden girilir.
 - İlk derste "Oturuma dön" ile geri dönülebilir. Oturum duraklatılmış açılır, sonuç ekranında geçen süre sayılmaz.
 - Gelecekteki bir bitiş saati kabul edilmez.
+- "Oturumu sil" onay sorar. Kayıt "silindi" diye işaretlenir, oturumdan arşive eklenen sorular kalır. (Karar, 25 Aralık)
 
 ### Kaydedildi (`06-kaydedildi.png`)
 
@@ -140,7 +142,7 @@ Fotoğraf, ders ve konu, sonuç (yanlış veya boş), zorluk. Oturumdan gelindiy
 
 ### Yanlışlarım (`08-yanlislarim.png`, `09-soru.png`)
 
-- Arama (konu, soru metni, numara) ve ders filtresi.
+- Arama (ders, konu, numara) ve ders filtresi. Soru metninde arama OCR ile 0.2'de.
 - Bekleyen, Çözülen, Tümü. Bekleyen = son denemesi doğru olmayan soru. (Öneri)
 - Soruda denemeler tarih sırasıyla listelenir. Doğru, Yanlış veya Boş'a dokununca yeni deneme eklenir ve "Geri al" çıkar.
 
@@ -189,7 +191,7 @@ Taslaktaki "Aa" düğmesi büyük yazıyı denemek içindi. Uygulamada telefonun
 
 **3. hafta: arşiv**
 - [x] Fotoğraf çekme ve saklama, soru ekleme
-- [ ] Yanlışlarım, arama, filtre, tekrar deneme
+- [x] Yanlışlarım, arama, filtre, tekrar deneme
 
 **4. hafta: rapor**
 - [ ] Raporlar ve grafik

@@ -1,67 +1,60 @@
-import { StyleSheet, Text, View } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import type { ArchivedQuestion, AttemptResult } from '@/db/questions';
+import type { ArchivedQuestion } from '@/db/questions';
 import { useStrings } from '@/i18n';
-import { daysAgo } from '@/lib/time';
 import { colors } from '@/theme/colors';
 import { layout } from '@/theme/layout';
 import { text } from '@/theme/typography';
 
+import { dateLabel } from './date-label';
 import { photoUri } from './question-images';
 import { QuestionPhoto } from './question-photo';
-
-const MARKS: Record<AttemptResult, { color: string; path: string }> = {
-  correct: { color: colors.correct, path: 'M2.5 7.5 5.8 10.8 11.5 3.8' },
-  wrong: { color: colors.wrongButton, path: 'M3 3l8 8M11 3l-8 8' },
-  blank: { color: colors.blankButton, path: 'M3 7h8' },
-};
+import { ResultMark } from './result-mark';
 
 /** More marks than this would not fit beside the photo. */
 const SHOWN_MARKS = 5;
 
+type Props = {
+  question: ArchivedQuestion;
+  now: number;
+  onPress: () => void;
+};
+
 /** One question in the archive list. */
-export function QuestionRow({ question, now }: { question: ArchivedQuestion; now: number }) {
+export function QuestionRow({ question, now, onPress }: Props) {
   const s = useStrings();
   const { subjectName, topicName, attempts, lastAttemptAt } = question;
-
-  const days = daysAgo(lastAttemptAt, now);
-  const date =
-    days === 0
-      ? s.archive.today
-      : days === 1
-        ? s.archive.yesterday
-        : new Intl.DateTimeFormat(s.locale, { day: 'numeric', month: 'long' }).format(lastAttemptAt);
+  const date = dateLabel(s, lastAttemptAt, now);
+  const last = attempts[attempts.length - 1];
 
   return (
-    <View style={styles.row}>
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={[
+        topicName ?? subjectName,
+        topicName && subjectName,
+        date,
+        question.code,
+        s.archive.attempts(attempts.length),
+        last && s.archive.lastResult(s.archive.results[last]),
+      ]
+        .filter(Boolean)
+        .join(', ')}
+      style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
       <QuestionPhoto uri={question.imagePath ? photoUri(question.imagePath) : null} fit="cover" style={styles.photo} />
-      <View style={styles.info} accessible>
+      <View style={styles.info}>
         <Text style={styles.title}>{topicName ?? subjectName}</Text>
         <Text style={styles.meta}>{topicName ? `${subjectName} · ${date}` : date}</Text>
         <Text style={styles.meta}>{question.code}</Text>
         <View style={styles.attempts}>
           {attempts.slice(-SHOWN_MARKS).map((result, i) => (
-            <View
-              key={i}
-              accessible
-              accessibilityLabel={s.archive.results[result]}
-              style={[styles.mark, { backgroundColor: MARKS[result].color }]}>
-              <Svg width={14} height={14} viewBox="0 0 14 14" fill="none">
-                <Path
-                  d={MARKS[result].path}
-                  stroke={colors.card}
-                  strokeWidth={2.2}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </Svg>
-            </View>
+            <ResultMark key={i} result={result} size={22} />
           ))}
           <Text style={styles.meta}>{s.archive.attempts(attempts.length)}</Text>
         </View>
       </View>
-    </View>
+    </Pressable>
   );
 }
 
@@ -73,6 +66,9 @@ const styles = StyleSheet.create({
     padding: 12,
     borderRadius: layout.radius.card,
     backgroundColor: colors.card,
+  },
+  pressed: {
+    opacity: 0.85,
   },
   photo: {
     width: 76,
@@ -97,12 +93,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 5,
     marginTop: 2,
-  },
-  mark: {
-    width: 22,
-    height: 22,
-    borderRadius: 7,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
 });

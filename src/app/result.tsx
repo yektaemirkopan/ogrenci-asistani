@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
 
 import { reopenSession } from '@/db/live-session';
-import { loadGroupResults, loadSessionResult, saveResult, type FinishedSession } from '@/db/results';
+import { deleteSession, loadGroupResults, loadSessionResult, saveResult, type FinishedSession } from '@/db/results';
 import { ResultForm } from '@/features/result/result-form';
 import { useStrings } from '@/i18n';
 import type { FinishedTimes } from '@/lib/edit-times';
@@ -55,13 +55,32 @@ export default function ResultScreen() {
     busy.current = false;
   };
 
+  const next = async () => {
+    if (!groupId) router.dismissTo('/');
+    else if (!last) setIndex(index + 1);
+    else if ((await loadGroupResults(db, groupId)).length === 0) router.dismissTo('/');
+    else router.replace({ pathname: '/saved', params: { groupId } });
+  };
+
   const save = (times: FinishedTimes, result: SessionResult) =>
     write(async () => {
       await saveResult(db, { sessionId: session.id, ...times, result, now: Date.now() });
-      if (!groupId) router.dismissTo('/');
-      else if (last) router.replace({ pathname: '/saved', params: { groupId } });
-      else setIndex(index + 1);
+      await next();
     });
+
+  const confirmDelete = () =>
+    Alert.alert(s.result.deleteTitle, s.result.deleteBody(session.title), [
+      { text: s.result.cancel, style: 'cancel' },
+      {
+        text: s.result.deleteConfirm,
+        style: 'destructive',
+        onPress: () =>
+          void write(async () => {
+            await deleteSession(db, { sessionId: session.id, now: Date.now() });
+            await next();
+          }),
+      },
+    ]);
 
   const backToSession = (group: string) =>
     write(async () => {
@@ -83,6 +102,7 @@ export default function ResultScreen() {
       back={back}
       saveLabel={last ? s.result.save : s.result.saveAndNext}
       onSave={save}
+      onDelete={confirmDelete}
     />
   );
 }

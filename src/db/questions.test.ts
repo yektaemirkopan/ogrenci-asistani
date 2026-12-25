@@ -1,8 +1,8 @@
 import type { Db } from './db';
 import { finishSession, startSession } from './live-session';
 import { migrate } from './migrations';
-import { addQuestion, loadQuestions } from './questions';
-import { loadSessionResult, saveResult } from './results';
+import { addAttempt, addQuestion, loadQuestion, loadQuestions, undoAttempt } from './questions';
+import { deleteSession, loadSessionResult, saveResult } from './results';
 import { loadStudyHome } from './study';
 import { createTestDb } from './test-db';
 import { addTopic } from './topics';
@@ -96,5 +96,53 @@ describe('loadQuestions', () => {
       ['old', ['wrong', 'correct']],
       ['new', ['wrong']],
     ]);
+  });
+});
+
+describe('trying a question again', () => {
+  it('adds an attempt and keeps the earlier ones', async () => {
+    const { db, add } = await setup();
+    await add('q1', 'trig');
+    await addAttempt(db, { id: 'a2', questionId: 'q1', result: 'correct', now: T0 + HOUR });
+    expect(await loadQuestion(db, 'q1')).toEqual({
+      id: 'q1',
+      code: 'MAT-000001',
+      imagePath: 'questions/q1.jpg',
+      subjectName: 'Matematik',
+      topicName: 'Trigonometri',
+      difficulty: 'medium',
+      attempts: [
+        { id: expect.any(String), result: 'wrong', at: T0 },
+        { id: 'a2', result: 'correct', at: T0 + HOUR },
+      ],
+    });
+  });
+
+  it('undoes an attempt without erasing its record', async () => {
+    const { db, add } = await setup();
+    await add('q1', 'trig');
+    await addAttempt(db, { id: 'a2', questionId: 'q1', result: 'correct', now: T0 + HOUR });
+    await undoAttempt(db, { id: 'a2', now: T0 + 2 * HOUR });
+    expect((await loadQuestions(db))[0]).toMatchObject({ attempts: ['wrong'], lastAttemptAt: T0 });
+    expect(await count(db, 'attempts')).toBe(2);
+  });
+
+  it('is null for an unknown question', async () => {
+    const { db } = await setup();
+    expect(await loadQuestion(db, 'nope')).toBeNull();
+  });
+});
+
+describe('deleteSession', () => {
+  it('hides the session but keeps its record and archived questions', async () => {
+    const { db, add } = await setup();
+    await startSession(db, { id: 's1', topicId: 'mat', now: T0 });
+    await finishSession(db, { sessionId: 's1', now: T0 + HOUR });
+    await add('q1', 'mat', { sessionId: 's1' });
+    await deleteSession(db, { sessionId: 's1', now: T0 + 2 * HOUR });
+    expect((await loadStudyHome(db, T0)).todaySessions).toEqual([]);
+    expect(await loadSessionResult(db, 's1')).toBeNull();
+    expect(await count(db, 'sessions')).toBe(1);
+    expect((await loadQuestions(db)).map((q) => q.id)).toEqual(['q1']);
   });
 });
