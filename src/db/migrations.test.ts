@@ -32,9 +32,9 @@ describe('migrate', () => {
   it('keeps records when the app opens again', async () => {
     const db = createTestDb();
     await migrate(db);
-    await addTopic(db, 't1', "İlker'in dersi");
+    await addTopic(db, 't1', "Ali'nin dersi");
     await migrate(db);
-    expect(await db.getAllAsync('SELECT name FROM topics', [])).toEqual([{ name: "İlker'in dersi" }]);
+    expect(await db.getAllAsync('SELECT name FROM topics', [])).toEqual([{ name: "Ali'nin dersi" }]);
     expect(await version(db)).toBe(migrations.length);
   });
 

@@ -54,11 +54,10 @@ Built with React Native, Expo, TypeScript, Expo Router and SQLite.
 | `src/db/` | Database migrations and queries |
 | `src/lib/` | Time, result and report calculations |
 | `src/i18n/` | Turkish and English texts |
-| `docs/PROJE.md` | Decisions, data model and roadmap (Turkish) |
 
 ## AI contribution
 
-Most of the code and documentation in this project was written with Claude Code by Anthropic. The developer makes the product decisions and tries the app on their own phone. Commits with AI contributions say so. The app itself contains no AI.
+Most of the code was written with an AI coding tool. The developer makes the product decisions and tries the app on their own phone. The app itself contains no AI.
 
 ## License
 

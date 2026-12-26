@@ -1,4 +1,4 @@
-/** Colors from docs/PROJE.md, section 5. Use these names, never raw hex codes in screens. */
+/** App colors. Use these names, never raw hex codes in screens. */
 export const colors = {
   background: '#FBFDFB',
   card: '#FFFFFF',

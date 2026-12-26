@@ -54,11 +54,10 @@ React Native, Expo, TypeScript, Expo Router ve SQLite kullanılıyor.
 | `src/db/` | Veritabanı geçişleri ve sorgular |
 | `src/lib/` | Süre, sonuç ve rapor hesapları |
 | `src/i18n/` | Türkçe ve İngilizce metinler |
-| `docs/PROJE.md` | Kararlar, veri modeli ve yol haritası |
 
 ## Yapay zekâ katkısı
 
-Bu projenin kodunun ve belgelerinin büyük kısmı Anthropic'in Claude Code aracıyla yazıldı. Ürün kararlarını geliştirici verir ve uygulamayı kendi telefonunda dener. Yapay zekânın katkı verdiği commit'lerde bu ayrıca belirtilir. Uygulamanın içinde yapay zekâ yok.
+Kodun büyük kısmı bir yapay zekâ kodlama aracıyla yazıldı. Ürün kararlarını geliştirici verir ve uygulamayı kendi telefonunda dener. Uygulamanın içinde yapay zekâ yok.
 
 ## Lisans
 
